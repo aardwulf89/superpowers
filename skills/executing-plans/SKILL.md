@@ -411,9 +411,7 @@ Before you delete anything, collect every ledger line containing
 made them, each with what it costs if wrong. Start each line with the id
 the ledger line names (`Task K3.4: …`, `K3: …`). Put every finding the
 deferred-findings round left open under "Unfinished", each starting with
-the id it concerns. A line of "Unfinished" is
-work that someone must still do, or a question only your human partner can answer.
-A finding that stands is a ruling, not an Unfinished line. Both lists are
+the id it concerns, as references/deferred-findings.md says. Both lists are
 exhaustive. Your final message is the
 only place where the decisions you took on your human partner's behalf and the
 findings left unfinished reach them.
@@ -429,9 +427,9 @@ directories belong to other plans; leave them alone.
 
 Announce: "I'm using the finishing-a-development-branch skill to complete this work."
 
-**REQUIRED SUB-SKILL:** Use superpowers-extended-cc:finishing-a-development-branch,
-and name the plan (its path) when you invoke it, so that finishing can close
-the issues the plan's spec records.
+**REQUIRED SUB-SKILL:** Use superpowers-extended-cc:finishing-a-development-branch.
+When you invoke it, name the plan (its path). Finishing reads it to close
+the issues that the plan's spec records.
 
 ## Common Rationalizations
 

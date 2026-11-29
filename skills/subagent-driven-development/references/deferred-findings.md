@@ -16,10 +16,9 @@ findings, it ordered them. It did not close them.
 Dispatch ONE fix subagent with the ledger, not one fixer per finding. Use
 the most capable available model (SKILL.md § Model Selection).
 
-Do not tell the fixer to report a finding open. Do not sort the findings
-into "fix" and "leave" yourself. The fixer decides, by instructions 3 to 5
-below. The one exception is a finding that needs a decision only your human
-partner can make: you may say so (instruction 6).
+Do not tell the fixer to report a finding open, or sort the findings for
+it: the fixer decides, by instructions 3 to 5. You can only flag a finding
+that needs your human partner's decision (instruction 6).
 
 The dispatch carries:
 
@@ -38,10 +37,9 @@ The dispatch carries:
   4. Stands: if a finding needs no work (the code is right as it is),
      do not change code for it. Report it as standing, with the reason.
   5. Record the limit: if the code cannot change and the right fix is to
-     record the limit, write it
-     where the project keeps its debts and risks (the project's
-     instructions say where), and commit it as `fix(<plan id>): …` like
-     any fix.
+     record the limit, write it where the project keeps its debts and risks
+     (the project's instructions say where). Commit it as
+     `fix(<plan id>): …`, like any fix.
   6. If a fix needs a decision that only your human partner can make, do
      not guess. Report that finding open, with the question.
   7. Re-run the tests that cover the amended code.
@@ -75,16 +73,17 @@ clean for coordination, and a controller fix skips review.
 There is no second round. Only the 4 things that stop a running plan (top
 of SKILL.md) stop you here.
 
-Put every finding that the re-review leaves NOT ADDRESSED, every finding
-the fixer reported open, and any new breakage the
-re-review flags, in your final message under "Unfinished", after "Rulings
-I made". A finding that stands is a ruling, not an Unfinished line.
+Put these in your final message under "Unfinished", after "Rulings I
+made":
+
+- every finding that the re-review leaves NOT ADDRESSED;
+- every finding the fixer reported open;
+- any new breakage the re-review flags.
 
 "Unfinished" holds
 work that someone must still do, or a question only your human partner can answer.
 Start each line with the id it concerns: the task id, or the plan id for
 a branch-wide finding. Say what was tried. The list is exhaustive for
-those lines, and it includes the re-review's new breakage: if the round
-left such work or such a question, the list holds it.
+those lines.
 
 Then continue with Finish in [final-review.md](final-review.md).

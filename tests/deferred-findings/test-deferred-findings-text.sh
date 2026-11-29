@@ -38,8 +38,13 @@ has $S 'Do not tell the fixer to report a finding open'
 has $E 'parked — <finding> — Ruling: <why it stands>'
 has $E 'where the project keeps its debts and risks'
 has $E '<plan id>: Final: recorded <finding> — <where>'
-for f in $S $E skills/subagent-driven-development/references/final-review.md skills/executing-plans/SKILL.md; do
+for f in $S $E; do
   has "$f" 'work that someone must still do, or a question only your human partner can answer'
+done
+# The Finish texts cite the definition instead of restating it.
+for f in skills/subagent-driven-development/references/final-review.md skills/executing-plans/SKILL.md; do
+  has "$f" 'as references/deferred-findings.md says'
+  lacks "$f" 'work that someone must still do, or a question only your human partner can answer'
 done
 
 if ((failures)); then

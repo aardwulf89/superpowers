@@ -110,13 +110,12 @@ assignment and a command.
    main checkout, with `base` checked out, run
    `git push --dry-run origin <base>`. For a phase built in place, check
    out `base` for this command, and `<branch>` again after it. If it
-   fails, that is a refused push: stop now. Check before the merge, so a
-   refused push stops the work before anything merges.
+   fails, that is a refused push: stop now.
 4. **Invoke `finishing-a-development-branch`** fresh through the Skill
    tool, from the branch's worktree. Enter the worktree as in the
    `cut-off` row (in Claude Code, `EnterWorktree` with its `path`). Give
-   finishing the record's `base` at its Step 3, and name the plan: the
-   phase's `plan`, so that finishing finds the phase's issues. Its
+   finishing the record's `base` at its Step 3, and name the plan (the
+   phase's `plan`), so that finishing finds its issues. Its
    safeguards run as it words them: the full suite before the menu, the
    suite again on the merged result, and its worktree cleanup rules.
 5. **Answer its menu with `git ops`:**
@@ -268,19 +267,18 @@ closes it.
      --value-file <path>`.
 - **An answer that calls for work** is a settle: fold it into the
   raising phase's "Answers:" line at once, as above. Give the item's
-  line `[settled: <raising phase id>]` only when the work is placed (the
-  bullets below say when). Then size the work. Only
-  the end round has this path: the close and the Intent round do not.
-  The size test: the work touches
-  at most a few lines of one or two files,
-  needs no design decision, and needs no new test.
+  line `[settled: <raising phase id>]` only when the work is placed.
+  Then size the work. Only the end round has this path: the close and
+  the Intent round do not. The size test: the work touches
+  at most a few lines of one or two files, needs no design decision, and
+  needs no new test.
   - **Plainly small:** do it now, in this session, on `base` in the main
     checkout. Run the project's gates with the commit. Put the raising
     phase's id in the subject (`docs(U5): …` or `fix(U5): …`). Once the
     commit has landed, write the item's `[settled: <raising phase id>]`
-    as above. This is the 1
-    exception to Build's "Never implement on `base`", and
-    your human partner's answer authorizes it, not the standing approval.
+    as above. This is the 1 exception to Build's "Never implement on
+    `base`": your human partner's answer authorizes it, not the standing
+    approval.
   - **In doubt about the size:** ask your human partner in the next
     round, with the other open items.
   - **It cannot land cleanly** (a gate fails and the fix leaves the size
@@ -467,7 +465,7 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   its own (else `phase-state` reads `anomaly`): check it out and
   continue. Never implement on `base`. The 1 exception is the end
   round's small work (step 5, "The answers"): your human partner's answer
-  authorizes it, not the standing approval, and no phase builds it.
+  authorizes it, not the standing approval.
 - **In place, for a `cut-off` phase:** its branch is checked out
   already. Re-invoke the executor there, with no `checkout -b`.
 - **In a worktree, for a `not-started` phase:** the executor's setup

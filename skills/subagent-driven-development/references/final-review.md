@@ -43,12 +43,8 @@ took on your human partner's behalf reach them — they read it and rework
 whatever you got wrong. A ruling that dies with the workspace was a decision
 made in secret.
 
-Put the findings the deferred-findings round left open into your final
-message under "Unfinished", after "Rulings I made", each starting with the
-id it concerns. A line of "Unfinished" is
-work that someone must still do, or a question only your human partner can answer.
-The list is exhaustive for those, and it includes the re-review's new
-breakage. A finding that stands is a ruling, not an Unfinished line.
+Put the findings the deferred-findings round left open under "Unfinished",
+after "Rulings I made", as references/deferred-findings.md says.
 
 Before you delete the workspace, commit `<plan-path>.tasks.json` if it changed
 (`chore(<plan id>): task status`). Do this even with at-end commits. When

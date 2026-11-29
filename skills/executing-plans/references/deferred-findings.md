@@ -25,11 +25,10 @@ no change. Write the ledger line
 It reaches "Rulings I made" through the Finish rule, and it is not open.
 
 **Recorded.** When the code cannot change and the right fix is to record
-the limit, write it
-where the project keeps its debts and risks (the project's instructions
-say where), and commit it. There is no test to fail first: the commit and
-the suite verify it, not RED→GREEN. Run the whole suite, and record it in
-the ledger as
+the limit, write it where the project keeps its debts and risks. The
+project's instructions say where. Commit it. There is no test to fail
+first: the commit and the suite verify it, not RED→GREEN. Run the whole
+suite. Record it in the ledger as
 `<plan id>: Final: recorded <finding> — <where>`.
 
 Commit subjects carry the plan id (`fix(<plan id>): …`). A code fix
@@ -49,14 +48,12 @@ There is no second round. Only the 4 things that stop a running plan (top
 of SKILL.md) stop you here.
 
 Put every finding that the round leaves open in your final message under
-"Unfinished", after "Rulings I made". A finding that stands is a ruling,
-not an Unfinished line.
+"Unfinished", after "Rulings I made".
 
 "Unfinished" holds
 work that someone must still do, or a question only your human partner can answer.
 Start each line with the id it concerns: the task id, or the plan id for
 a branch-wide finding. Say what was tried. The list is exhaustive for
-those lines: if the round left such work or such a question, the list
-holds it.
+those lines.
 
 Then continue with Finish in [SKILL.md](../SKILL.md).
