@@ -30,16 +30,18 @@ lacks() {
 }
 
 F=skills/finishing-a-development-branch/SKILL.md
+CI=skills/finishing-a-development-branch/references/closing-issues.md
 
 has skills/brainstorming/SKILL.md '**Issues:**'
 has skills/brainstorming/SKILL.md 'gh repo view --json nameWithOwner'
 has skills/chaining-plans/references/create.md '- **Issues:**'
-has $F 'gh issue close <n> --comment'
-has $F 'gh issue comment <n>'
-has $F '## Phases'
-has $F '### <plan id>:'
-has $F 'Closes #<n>'
-has $F 'owner/repo#n'
+has $F 'references/closing-issues.md'
+has $CI 'gh issue close <n> --comment'
+has $CI 'gh issue comment <n>'
+has $CI '## Phases'
+has $CI '### <plan id>:'
+has $CI 'Closes #<n>'
+has $CI 'owner/repo#n'
 has skills/chaining-plans/references/resume.md 'answer option 1 with the push of `base`'
 for f in skills/subagent-driven-development/references/final-review.md skills/executing-plans/SKILL.md skills/chaining-plans/references/resume.md; do
   has "$f" 'name the plan'
