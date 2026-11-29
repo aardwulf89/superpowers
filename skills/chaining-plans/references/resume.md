@@ -116,9 +116,10 @@ assignment and a command.
 4. **Invoke `finishing-a-development-branch`** fresh through the Skill
    tool, from the branch's worktree. Enter the worktree as in the
    `cut-off` row (in Claude Code, `EnterWorktree` with its `path`). Give
-   finishing the record's `base` at its Step 3. Its safeguards run as it
-   words them: the full suite before the menu, the suite again on the
-   merged result, and its worktree cleanup rules.
+   finishing the record's `base` at its Step 3, and name the plan: the
+   phase's `plan`, so that finishing finds the phase's issues. Its
+   safeguards run as it words them: the full suite before the menu, the
+   suite again on the merged result, and its worktree cleanup rules.
 5. **Answer its menu with `git ops`:**
    - **No open PR:** choose option 1. Then, if `git ops` calls for it,
      push `base`: `git -C <main checkout> push origin <base>`. Then

@@ -111,12 +111,45 @@ If tests fail on the merged result: stop, leave the worktree and branch in
 place, and investigate — nothing has been pushed, so the merge is local
 and recoverable.
 
-Once the merged result is green: clean up the worktree (Step 6), then
-delete the branch:
+Once the merged result is green:
+
+1. **Push `<base-branch>`** if your human partner's answer to the menu
+   includes it (`git ops` does): `git push origin <base-branch>`. If the
+   push fails, stop and report it: skip the next step, and the issues stay
+   open.
+2. **Close the issues the work solves,** once the push has succeeded. A
+   merge that was not pushed has not landed, so with no push, skip this
+   step and report that the issues stay open. See "Close the issues"
+   below.
+3. Clean up the worktree (Step 6), then delete the branch:
 
 ```bash
 git branch -d <feature-branch>
 ```
+
+#### Close the issues
+
+Your caller names the plan (subagent-driven-development, executing-plans
+and the chain's missed git ops all do). Read the plan's `**Spec:**` line,
+then the spec's `**Issues:**` line. No plan, no spec or no line: do
+nothing.
+
+If the spec has a `## Phases` section, it is an umbrella: read only the
+`**Issues:**` line of the entry `### <plan id>: …` (the plan id is the
+phase id), never the umbrella's top line. Otherwise the umbrella would
+close every issue of the effort at its first merge.
+
+Never touch an issue written `owner/repo#n`: it belongs to another repo.
+For each other issue, compare its ask with what the merged work did:
+
+- **Fully solved:** `gh issue close <n> --comment "<what landed, with
+  commits>"`. Your human partner chose that the agent closes these on its
+  own: close it without asking.
+- **Partly solved:** `gh issue comment <n> --body "<done; left>"`. The issue
+  stays open.
+
+Report each issue and what happened to it. If `gh` is missing or not signed
+in, report the issues that you did not close. The merge stands.
 
 ### Option 2: Push and Create PR
 
@@ -131,11 +164,17 @@ tooling — its CLI if one is available, or the creation URL most forges
 print when you push — following the repo's PR template and conventions if
 present, and report the URL to your human partner.
 
+Find the issues as in "Close the issues" above. The PR body holds
+`Closes #<n>` for each issue the PR fully solves, so that GitHub closes it
+at the merge. Name a partly solved issue in the body without `Closes`.
+Leave an `owner/repo#n` issue out. Close nothing now.
+
 Keep the worktree — your human partner iterates on PR feedback there.
 
 ### Option 3: Keep As-Is
 
-Report: "Keeping branch <name>. Worktree preserved at <path>."
+Report: "Keeping branch <name>. Worktree preserved at <path>." Close nothing:
+the work has not landed. The discard path closes nothing either.
 
 ### If your human partner asks to discard the work
 
@@ -249,10 +288,13 @@ place. If your platform provides a workspace-exit tool, use it.
 
 | Option | Merge | Push | Keep Worktree | Cleanup Branch |
 |--------|-------|------|---------------|----------------|
-| 1. Merge locally | yes | - | - | yes |
+| 1. Merge locally | yes | if asked | - | yes |
 | 2. Create PR | - | yes | yes | - |
 | 3. Keep as-is | - | - | yes | - |
 | Discard (explicit request only) | - | - | - | yes (force) |
+
+Issues: Option 1 closes or comments on them after the push. Option 2 writes
+`Closes #<n>` in the PR body. Options 3 and discard close nothing.
 
 ## Common Rationalizations
 

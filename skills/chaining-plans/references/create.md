@@ -217,7 +217,14 @@ because your human partner set them; or "none">
 - **Depends on:** <phase ids, or "none">
 - **Waits on:** <for each question: the phase that answers it, and the
   question; or "none">
+- **Issues:** <the issues this phase completes, or "none">
 ```
+
+If the umbrella spec has an `**Issues:**` line, put each issue on the one
+phase that completes it, written as the spec writes it (`#12`, or
+`owner/repo#n` for another repo's issue). The phase's `**Issues:**` line
+reaches its design with the rest of the entry, and finishing reads it when
+that phase lands.
 
 ## 5. Hand over
 

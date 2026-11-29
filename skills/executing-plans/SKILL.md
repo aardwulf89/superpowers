@@ -429,7 +429,9 @@ directories belong to other plans; leave them alone.
 
 Announce: "I'm using the finishing-a-development-branch skill to complete this work."
 
-**REQUIRED SUB-SKILL:** Use superpowers-extended-cc:finishing-a-development-branch.
+**REQUIRED SUB-SKILL:** Use superpowers-extended-cc:finishing-a-development-branch,
+and name the plan (its path) when you invoke it, so that finishing can close
+the issues the plan's spec records.
 
 ## Common Rationalizations
 

@@ -59,4 +59,6 @@ delete this plan's workspace (`rm -rf <workspace>`) — the git history is
 the record now. Sibling directories belong to other plans; leave them
 alone.
 
-Use superpowers-extended-cc:finishing-a-development-branch.
+Use superpowers-extended-cc:finishing-a-development-branch, and name the plan
+(its path) when you invoke it, so that finishing can close the issues the
+plan's spec records.

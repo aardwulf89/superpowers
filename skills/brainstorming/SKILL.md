@@ -254,6 +254,13 @@ already counts as used. The commit subject carries the letter:
 Otherwise, pick a sensible place and
 say where. Your human partner's preferences override both.
 
+When the work starts from GitHub issues, the spec's second line, right
+after the title, is `**Issues:** #12, #13, #14`. The numbers are those of
+the repo that `gh` resolves from the working tree
+(`gh repo view --json nameWithOwner`), the repo the issues were read from.
+Write an issue of another repo in full, `owner/repo#n`: it is never closed.
+Finishing reads this line to close the issues when the work lands.
+
 **Builder check** (for a project): dispatch a fresh subagent with
 `builder-check-prompt.md` in this directory. When you tell your human
 partner you're writing it up, say a reviewer will read it first and you
