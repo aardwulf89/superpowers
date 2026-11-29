@@ -179,9 +179,11 @@ them with `record.py get REC ID closing.unfinished`.
   open line of an earlier phase:** drop it. Keep the first. An open line of
   an earlier phase is a partner item with no disposition, or a work line
   with no owner. Read the `unfinished` of the earlier phases to compare.
-- **A line that asks for no work** (a note, a finding, a fact) is not
-  unfinished. If a later phase needs it, move it to `learned`, under the
-  rules above. Else drop it. Log each such move or drop as a ruling, with
+- **A line that asks for no work** (a note, a fact, or a finding that
+  needs no change) is not unfinished. If a later phase needs it, move it
+  to `learned`, under the rules above, with
+  `record.py set-closing-key REC ID learned append`. Else drop it. Log
+  each such move or drop as a ruling, with
   `record.py set-closing-key REC ID rulings append`.
 - **Any other line is work.** It stays as it is, for step 2. Step 2 ends it
   as a pointer, `<text>: moved to <phase id>`, or as a partner item.

@@ -165,7 +165,8 @@ Below, `record.py <subcommand>` is short for that whole line.
 
 Prints 1 record path per line, for each effort that has either of these:
 - at least 1 phase that is not `done` or `dropped`;
-- an open partner item, when all its phases are `done` or `dropped`.
+- an open partner item or an unowned line, when all its phases are `done`
+  or `dropped`.
 
 Without `--efforts-dir`, it reads the main checkout's
 `docs/superpowers/efforts/`, the same from any worktree. Outside a git repo,
@@ -194,7 +195,8 @@ That phase waits on a dependency that is not done, or is dropped, or is
 itself under way. If every phase is `done` or `dropped`, it prints 1 of 2
 ends:
 
-- `items`: some partner item is open, in any phase, a dropped one included;
+- `items`: an open partner item or an unowned line is in some phase, a
+  dropped one included;
 - `none`: no item is open. The effort is closed out, unless an item is
   `[carried]` (`resume.md` § 5).
 
@@ -382,8 +384,15 @@ from the Plan stage of Resume:
 - **A pointer follows its question.** A partner-item line, in the
   `unfinished` of any phase, can end in `→ partner_questions of <id>`. If a
   split or a merge removes that id, put in its place the id of the phase
-  that now holds the question. Write it in the array you pass to
-  `record.py set-phases`.
+  that now holds the question.
+- **A pointer follows its work.** A line, in the `unfinished` of any phase,
+  can end in `: moved to <id>`. If a split removes that id, put in its
+  place the id of the part that builds the work. If a merge removes it, put
+  in its place the merged phase's id.
+- **Write each such pointer before the `set-phases`,** as an `[old, new]`
+  pair, with `record.py set-closing-key REC <phase id> unfinished edit`.
+  Then read the record fresh for the array: `set-phases` refuses a
+  `closing` that differs from the record.
 - **A drop:** the phase stays in the array with `status` `dropped`, and its
   id is never issued again. Take its id out of the `depends_on` and
   `waits_on` of every other phase.

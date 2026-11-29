@@ -554,7 +554,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="record.py", description="The commands of an effort record.")
     sub = parser.add_subparsers(dest="cmd", required=True, metavar="SUBCOMMAND")
 
-    p = sub.add_parser("open-efforts", help="list records with a phase not done or dropped, or an open partner item")
+    p = sub.add_parser("open-efforts", help="list records with a phase not done or dropped, or an open partner item or an unowned line")
     p.add_argument("--efforts-dir")
     p.set_defaults(func=cmd_open_efforts)
 

@@ -115,8 +115,7 @@ Once the merged result is green:
 
 1. **Push `<base-branch>`** if your human partner's answer to the menu
    includes it (`git ops` does): `git push origin <base-branch>`. If the
-   push fails, stop and report it: skip the next step, and the issues stay
-   open.
+   push fails, stop and report it. Do not run steps 2 and 3.
 2. **Close the issues the work solves,** once the push has succeeded. A
    merge that was not pushed has not landed, so with no push, skip this
    step and report that the issues stay open. See "Close the issues"

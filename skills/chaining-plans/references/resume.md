@@ -204,8 +204,8 @@ Run `record.py pick`. It prints 1 of these:
 ## 5. The end of the effort
 
 Every phase is done or dropped. The effort is closed out only when every
-partner item has a disposition and none is `[carried]`. Only your human
-partner gives a disposition.
+partner item has a disposition, none is `[carried]`, and no work line is
+unowned. Only your human partner gives a disposition.
 
 **Read the items.** For every phase, a dropped one included, run
 `record.py get REC <phase id> closing.unfinished`. A partner item is an
@@ -215,16 +215,20 @@ ends in none of the 4 suffixes of `references/record.md`:
 `[adopted by <phase id>]`.
 
 Read the unowned lines of every closed phase too (`references/record.md`
-says which lines are unowned): a line of `unfinished` that is neither a
-`Partner item: ` line nor a pointer `<text>: moved to <phase id>` to a
-phase that is not dropped or missing. Each is open work that no phase
-owns, and it keeps the effort from closing out. Before you write any
-disposition, rewrite each one as a `Partner item: ` line under
-`close.md` step 1's rule. Its open question is "work with no phase: do
-it, defer it as a debt, or drop it". Its interim default is "not done".
-Write each by its text, with `record.py set-closing-key REC <phase id>
-unfinished edit`, as under "The answers". From then on it is a partner
-item: the round shows it with the others, and its suffix closes it.
+says which lines are unowned). Before you write any disposition, sort
+each one as the close does:
+- **It asks for no work:** drop it, and log the drop as a ruling
+  (`close.md` step 1), with
+  `record.py set-closing-key REC <phase id> rulings append`.
+- **It names where its work went,** to a phase that exists and is not
+  dropped: rewrite it as the pointer (`close.md` step 2, item 1).
+- **Any other line:** rewrite it as a partner item (`close.md` step 2,
+  item 2).
+
+Write each rewrite or drop by its text, with `record.py set-closing-key
+REC <phase id> unfinished edit`, as under "The answers". From then on a
+partner item is like the others: the round shows it, and its suffix
+closes it.
 
 ### The end round (`items`)
 
@@ -277,8 +281,8 @@ item: the round shows it with the others, and its suffix closes it.
     as above. This is the 1
     exception to Build's "Never implement on `base`", and
     your human partner's answer authorizes it, not the standing approval.
-  - **In doubt about the size:** ask your human partner, in the same
-    round.
+  - **In doubt about the size:** ask your human partner in the next
+    round, with the other open items.
   - **It cannot land cleanly** (a gate fails and the fix leaves the size
     test): stop and report it to your human partner. Do not add a phase
     on your own. Write no `[settled: …]`: the item stays open, so the
