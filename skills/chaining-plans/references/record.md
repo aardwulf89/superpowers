@@ -367,7 +367,10 @@ from the Plan stage of Resume:
     order: append each absorbed phase's `rulings` and `unfinished` to the
     kept phase (`record.py set-closing-key REC <kept id> <key> append`),
     then `record.py set REC <absorbed id> closing --value null` for each
-    absorbed phase, then `record.py set-phases`.
+    absorbed phase, then `record.py set-phases`. After the append, a
+    pointer from an absorbed phase's `unfinished` is on the kept phase.
+    Edit it there, as "Write each such pointer before the `set-phases`"
+    says.
   - Merges happen only in a close. Name any design file that the merged
     phases had, in a line of the closing phase's `learned` that names the
     merged phase. Write that line at once with `record.py set-closing-key`:

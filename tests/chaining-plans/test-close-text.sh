@@ -62,6 +62,8 @@ has $C ': moved to <phase id>'
 has $C 'rulings append'
 S=skills/chaining-plans/SKILL.md
 has $S 'no work line is unowned'
+has $C 'are open): drop it, and keep the first'
+has $C 'ends in `: moved to <the dropped id>`, in the `unfinished` of every'
 
 if ((failures)); then
   echo "FAIL: $failures of $checks close-text checks" >&2

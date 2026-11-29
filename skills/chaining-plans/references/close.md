@@ -295,8 +295,8 @@ it goes:
   gets no new line: that line ends in
   `→ partner_questions of <the dropped id>`. Take that
   pointer off the line, with the space before it, as an `[old, new]` pair, with
-  `record.py set-closing-key REC <phase id> unfinished edit`. Do it
-  before the `set-phases` of the drop, as "Write each such pointer
+  `record.py set-closing-key REC <the line's phase id> unfinished edit`.
+  Do it before the `set-phases` of the drop, as "Write each such pointer
   before the `set-phases`" in `references/record.md` says. The item is
   open again, and it blocks nothing.
 - **If this re-plan drops a phase, each line moved to that phase comes

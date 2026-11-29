@@ -475,6 +475,22 @@ check "set-phases names the new id" "record set-phases: K2: its closing must pas
 record set-phases "$G" --value "$split_ok"
 check "set-phases accepts a split whose first part carries the closing" "$(jq -c . <<<"$C")" "$(jq -c '.phases[0].closing' "$G")"
 
+# merge flow (record.md merge rule): append to the kept phase, null the absorbed closing, then set-phases
+C1='{"rulings":["a"],"unfinished":["Task K1.1: moved to K2"],"learned":null,"replan":null}'
+C2='{"rulings":["b"],"unfinished":[],"learned":null,"replan":null}'
+M="$TMP/merge.json"
+write_rec "$M" "$(withc "$C1" "$(phase K1 known open '[]')")" "$(withc "$C2" "$(phase K2 known open '["K1"]')")"
+record set-closing-key "$M" K1 rulings append --value '["b"]'
+merged="$(jq -c '[.phases[] | select(.id != "K2")]' "$M")"
+refuses "set-phases refuses a merge whose absorbed closing is not nulled" "$M" record set-phases "$M" --value "$merged"
+err=$(record set-phases "$M" --value "$merged" 2>&1 >/dev/null || true)
+check "set-phases names the absorbed id" "record set-phases: K2: its closing must pass whole to one new phase" "$err"
+record set "$M" K2 closing --value null
+merged="$(jq -c '[.phases[] | select(.id != "K2")]' "$M")"
+record set-phases "$M" --value "$merged"
+check "set-phases accepts the merge after the absorbed closing is nulled" '["K1"]' "$(jq -c '[.phases[].id]' "$M")"
+check "the kept phase holds both phases' rulings" '["a","b"]' "$(jq -c '.phases[0].closing.rulings' "$M")"
+
 # new-record
 N="$TMP/new/e/effort.json"
 good="$(printf '%s\n' "$one" "$(phase K2 known open '["K1"]')" | jq -sc '{umbrella:"u.md", base:"main", phases:.}')"
