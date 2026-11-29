@@ -55,7 +55,9 @@ that instruction. The approval covers:
 - **The worktree consent of `using-git-worktrees`.** The stated preference
   is a worktree. If the project's instructions say to build in place, the
   phase builds on its own branch in the main checkout. The approval covers
-  work on the phase's own branch only, never on `base`.
+  work on the phase's own branch only, never on `base`. The 1 exception
+  is the end round's small work (`references/resume.md` step 5), which
+  your human partner's answer authorizes, not this approval.
 - **The missed git ops at Resume.** If your human partner did not merge a
   finished phase, the next Resume merges it before anything new starts.
 

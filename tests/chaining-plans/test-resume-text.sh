@@ -77,6 +77,12 @@ has $R 'a `worktree-<phase id>` branch that no worktree has'
 lacks $R 'unfinished replace'
 has $R 'unfinished edit'
 
+# L1.3: small work at the end round; unowned lines in the end round.
+has $R 'at most a few lines of one or two files'
+has $R 'your human partner'"'"'s answer authorizes it'
+has $R 'unowned'
+has skills/chaining-plans/SKILL.md 'the end round'"'"'s small work'
+
 if ((failures)); then
   echo "FAIL: $failures of $checks resume-text checks" >&2
   exit 1

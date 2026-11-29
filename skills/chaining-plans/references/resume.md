@@ -213,6 +213,18 @@ ends in none of the 4 suffixes of `references/record.md`:
 `[settled: <phase id>]`, `[dropped]`, `[carried]`,
 `[adopted by <phase id>]`.
 
+Read the unowned lines of every closed phase too (`references/record.md`
+says which lines are unowned): a line of `unfinished` that is neither a
+`Partner item: ` line nor a pointer `<text>: moved to <phase id>` to a
+phase that is not dropped or missing. Each is open work that no phase
+owns, and it keeps the effort from closing out. Before you write any
+disposition, rewrite each one as a `Partner item: ` line under
+`close.md` step 1's rule. Its open question is "work with no phase: do
+it, defer it as a debt, or drop it". Its interim default is "not done".
+Write each by its text, with `record.py set-closing-key REC <phase id>
+unfinished edit`, as under "The answers". From then on it is a partner
+item: the round shows it with the others, and its suffix closes it.
+
 ### The end round (`items`)
 
 - **A disposition that your human partner already gave,** in the request
@@ -251,11 +263,27 @@ ends in none of the 4 suffixes of `references/record.md`:
      --value-file <path>`.
 - **An answer that calls for work** is a settle: fold it into the
   raising phase's "Answers:" line, and give the line
-  `[settled: <raising phase id>]`, as above. Then add a phase for the
-  work, as a re-plan that your human partner directs. Follow the rules
-  under `set-phases` in `references/record.md`. The new phase's Phases
-  entry carries the work. Commit the Phases section to match, on `base`.
-  Then pick again (step 4).
+  `[settled: <raising phase id>]`, as above. Then size the work. Only
+  the end round has this path: the close and the Intent round do not.
+  The size test: the work touches
+  at most a few lines of one or two files,
+  needs no design decision, and needs no new test.
+  - **Plainly small:** do it now, in this session, on `base` in the main
+    checkout. Run the project's gates with the commit. Put the raising
+    phase's id in the subject (`docs(U5): …` or `fix(U5): …`). Write the
+    item's `[settled: <raising phase id>]` as above. This is the 1
+    exception to Build's "Never implement on `base`", and
+    your human partner's answer authorizes it, not the standing approval.
+  - **In doubt about the size:** ask your human partner, in the same
+    round.
+  - **It cannot land cleanly** (a gate fails and the fix leaves the size
+    test): stop and report it to your human partner. Do not add a phase
+    on your own.
+  - **Larger:** add a phase for the work, as a re-plan that your human
+    partner directs. Follow the rules under `set-phases` in
+    `references/record.md`. The new phase's Phases entry carries the
+    work. Commit the Phases section to match, on `base`. Then pick again
+    (step 4).
 - **If items are still open** after the answers, ask for those in a new
   round, as above.
 - **If no item is open,** give the last message.
@@ -428,7 +456,9 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   `base`, run `git checkout -b <phase id>` before you invoke the
   executor. If a branch of that name exists already, it has no commits of
   its own (else `phase-state` reads `anomaly`): check it out and
-  continue. Never implement on `base`.
+  continue. Never implement on `base`. The 1 exception is the end
+  round's small work (step 5, "The answers"): your human partner's answer
+  authorizes it, not the standing approval, and no phase builds it.
 - **In place, for a `cut-off` phase:** its branch is checked out
   already. Re-invoke the executor there, with no `checkout -b`.
 - **In a worktree, for a `not-started` phase:** the executor's setup
