@@ -113,9 +113,9 @@ and recoverable.
 
 Once the merged result is green:
 
-1. **Push `<base-branch>`** if your human partner's answer to the menu
-   includes it (`git ops` does): `git push origin <base-branch>`. If the
-   push fails, stop and report it. Do not run steps 2 and 3.
+1. If your human partner's answer to the menu includes the push
+   (`git ops` does), push `<base-branch>`: `git push origin <base-branch>`.
+   If the push fails, stop and report it. Do not run steps 2 and 3.
 2. If your caller named a plan, close its issues, only after a push, as
    [references/closing-issues.md](references/closing-issues.md) says.
 3. Clean up the worktree (Step 6), then delete the branch:

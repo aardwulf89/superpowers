@@ -36,9 +36,9 @@ The dispatch carries:
      (`fix(<plan id>): …`).
   4. Stands: if a finding needs no work (the code is right as it is),
      do not change code for it. Report it as standing, with the reason.
-  5. Record the limit: if the code cannot change and the right fix is to
-     record the limit, write it where the project keeps its debts and risks
-     (the project's instructions say where). Commit it as
+  5. Record the limit: when the code cannot change and the right fix is
+     to record it, write it where the project keeps its debts and risks.
+     The project's instructions say where. Commit it as
      `fix(<plan id>): …`, like any fix.
   6. If a fix needs a decision that only your human partner can make, do
      not guess. Report that finding open, with the question.
@@ -76,9 +76,9 @@ of SKILL.md) stop you here.
 Put these in your final message under "Unfinished", after "Rulings I
 made":
 
-- every finding that the re-review leaves NOT ADDRESSED;
-- every finding the fixer reported open;
-- any new breakage the re-review flags.
+- every finding that the re-review leaves NOT ADDRESSED
+- every finding the fixer reported open
+- any new breakage the re-review flags
 
 "Unfinished" holds
 work that someone must still do, or a question only your human partner can answer.

@@ -1,6 +1,6 @@
 # Closing the Issues a Plan Solves
 
-Finishing reads this file when its caller names a plan. Option 1 closes the
+When its caller names a plan, finishing reads this file. Option 1 closes the
 issues, and Option 2 writes them into the PR body. Option 3 and a discard
 close nothing: the work did not land.
 

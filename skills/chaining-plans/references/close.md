@@ -177,8 +177,8 @@ them with `record.py get REC ID closing.unfinished`.
   are open): drop it, and keep the first. Read the `unfinished` of the
   earlier phases to compare. A rebuild after a discard writes a partner
   item again: do not give it the prefix a second time.
-- **A line that asks for no work** (a note, a fact, or a finding that
-  needs no change) is not unfinished. If a later phase needs it, move it
+- **A line that asks for no work** is not unfinished: a note, a fact, or
+  a finding that needs no change. If a later phase needs it, move it
   to `learned`, under the rules above, with
   `record.py set-closing-key REC ID learned append`. Else drop it. Log
   each such move or drop as a ruling, with
@@ -261,8 +261,8 @@ apply the **intent test**. Does the change alter one of these?
      (`from K2: Task K2.3: …`). The moved text lives only at its
      destination. Its line in `unfinished` keeps only the pointer:
      `<text>: moved to <phase id>` (`Task K2.3: moved to K3`).
-  2. **A partner item,** if no later phase fits, or none is left. Rewrite
-     it by step 1's partner-item rule. Its open question is
+  2. **No later phase fits, or none is left:** it becomes a partner item.
+     Rewrite it by step 1's partner-item rule. Its open question is
      "work with no phase: do it, defer it as a debt, or drop it".
      Its interim default is "not done". It is non-blocking: it waits for
      the end of the effort.
@@ -301,8 +301,8 @@ it goes:
   back.** A pointer to a dropped phase is no owner. Find each line that
   ends in `: moved to <the dropped id>`, in the `unfinished` of every
   phase. Rewrite it as a partner item of its raising phase, with the moved
-  text, copied from where the move put it, and the question and default of
-  the work-line bullet's item 2 above. Write it as an `[old, new]` pair,
+  text, copied from where the move put it. Give it the question and the
+  default of the work-line bullet's item 2 above. Write it as an `[old, new]` pair,
   with `record.py set-closing-key REC <raising phase id> unfinished edit`.
 
 For a blocking item:

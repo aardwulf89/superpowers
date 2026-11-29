@@ -122,9 +122,8 @@ assignment and a command.
    - **No open PR:** choose option 1. When `git ops` calls for the push,
      answer option 1 with the push of `base`: finishing pushes `base`
      and then runs its issue step, so push nothing after it returns.
-     Then delete the remote branch, only if
-     `git ls-remote --heads origin <branch>` lists it:
-     `git push origin --delete <branch>`.
+     If `git ls-remote --heads origin <branch>` lists the remote branch,
+     delete it next: `git push origin --delete <branch>`.
    - **An open PR:**
      1. Run `gh pr merge <branch> --merge`. If the repo allows no merge
         commits, use `--squash` or `--rebase` instead (`gh repo view
@@ -266,16 +265,16 @@ closes it.
   3. Run `record.py set-closing-key REC <phase id> unfinished edit
      --value-file <path>`.
 - **An answer that calls for work** is a settle: fold it into the
-  raising phase's "Answers:" line at once, as above. Give the item's
-  line `[settled: <raising phase id>]` only when the work is placed.
+  raising phase's "Answers:" line at once, as above. Only once the work
+  is placed, give the item's line `[settled: <raising phase id>]`.
   Then size the work. Only the end round has this path: the close and
   the Intent round do not. The size test: the work touches
   at most a few lines of one or two files, needs no design decision, and
   needs no new test.
   - **Plainly small:** do it now, in this session, on `base` in the main
     checkout. Run the project's gates with the commit. Put the raising
-    phase's id in the subject (`docs(U5): …` or `fix(U5): …`). Once the
-    commit has landed, write the item's `[settled: <raising phase id>]`
+    phase's id in the subject (`docs(U5): …` or `fix(U5): …`). After the
+    commit lands, write the item's `[settled: <raising phase id>]`
     as above. This is the 1 exception to Build's "Never implement on
     `base`": your human partner's answer authorizes it, not the standing
     approval.

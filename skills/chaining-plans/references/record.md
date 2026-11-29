@@ -165,8 +165,8 @@ Below, `record.py <subcommand>` is short for that whole line.
 
 Prints 1 record path per line, for each effort that has either of these:
 - at least 1 phase that is not `done` or `dropped`;
-- an open partner item or an unowned line, when all its phases are `done`
-  or `dropped`.
+- all its phases `done` or `dropped`, and an open partner item or an
+  unowned line.
 
 Without `--efforts-dir`, it reads the main checkout's
 `docs/superpowers/efforts/`, the same from any worktree. Outside a git repo,
@@ -196,7 +196,7 @@ itself under way. If every phase is `done` or `dropped`, it prints 1 of 2
 ends:
 
 - `items`: an open partner item or an unowned line is in some phase, a
-  dropped one included;
+  dropped one included.
 - `none`: no item is open. The effort is closed out, unless an item is
   `[carried]` (`resume.md` § 5).
 

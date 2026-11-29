@@ -223,8 +223,8 @@ because your human partner set them; or "none">
 If the umbrella spec has an `**Issues:**` line, put each issue on the one
 phase that completes it. Write it as the spec writes it: `#12`, or
 `owner/repo#n` for an issue of another repo. The line reaches the phase's
-design with the rest of the entry. Finishing reads it when that phase
-lands.
+design with the rest of the entry. When that phase lands, finishing reads
+it.
 
 ## 5. Hand over
 
