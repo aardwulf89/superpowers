@@ -262,27 +262,31 @@ item: the round shows it with the others, and its suffix closes it.
   3. Run `record.py set-closing-key REC <phase id> unfinished edit
      --value-file <path>`.
 - **An answer that calls for work** is a settle: fold it into the
-  raising phase's "Answers:" line, and give the line
-  `[settled: <raising phase id>]`, as above. Then size the work. Only
+  raising phase's "Answers:" line at once, as above. Give the item's
+  line `[settled: <raising phase id>]` only when the work is placed (the
+  bullets below say when). Then size the work. Only
   the end round has this path: the close and the Intent round do not.
   The size test: the work touches
   at most a few lines of one or two files,
   needs no design decision, and needs no new test.
   - **Plainly small:** do it now, in this session, on `base` in the main
     checkout. Run the project's gates with the commit. Put the raising
-    phase's id in the subject (`docs(U5): …` or `fix(U5): …`). Write the
-    item's `[settled: <raising phase id>]` as above. This is the 1
+    phase's id in the subject (`docs(U5): …` or `fix(U5): …`). Once the
+    commit has landed, write the item's `[settled: <raising phase id>]`
+    as above. This is the 1
     exception to Build's "Never implement on `base`", and
     your human partner's answer authorizes it, not the standing approval.
   - **In doubt about the size:** ask your human partner, in the same
     round.
   - **It cannot land cleanly** (a gate fails and the fix leaves the size
     test): stop and report it to your human partner. Do not add a phase
-    on your own.
+    on your own. Write no `[settled: …]`: the item stays open, so the
+    work is not lost.
   - **Larger:** add a phase for the work, as a re-plan that your human
     partner directs. Follow the rules under `set-phases` in
     `references/record.md`. The new phase's Phases entry carries the
-    work. Commit the Phases section to match, on `base`. Then pick again
+    work. Commit the Phases section to match, on `base`. Then write the
+    item's `[settled: <raising phase id>]`, as above. Then pick again
     (step 4).
 - **If items are still open** after the answers, ask for those in a new
   round, as above.
