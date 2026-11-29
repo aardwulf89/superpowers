@@ -13,6 +13,10 @@ place has its own ending (step 4):
 A close makes no tasks of its own. The task that invoked it covers it:
 "Close (A3)" or "Missed close (A2)".
 
+The close never does the work itself. It writes the record and the docs
+only. Every line of `unfinished` that asks for work ends with an owner
+(steps 1 and 2): a later phase, or your human partner.
+
 Every command in this file is a subcommand of the record script. Run each
 one as `references/record.md` § Commands says: one plain command per Bash
 call. Put each list of lines in a value file.
@@ -171,7 +175,16 @@ them with `record.py get REC ID closing.unfinished`.
 - **A line that repeats a partner item already in the list:** drop it.
   A rebuild after a discard writes such a line again. Do not give it the
   prefix a second time.
-- **Any other line** stays as it is, for step 2.
+- **A line that repeats any other line of this phase's `unfinished`, or an
+  open line of an earlier phase:** drop it. Keep the first. An open line of
+  an earlier phase is a partner item with no disposition, or a work line
+  with no owner. Read the `unfinished` of the earlier phases to compare.
+- **A line that asks for no work** (a note, a finding, a fact) is not
+  unfinished. If a later phase needs it, move it to `learned`, under the
+  rules above. Else drop it. Log each such move or drop as a ruling, with
+  `record.py set-closing-key REC ID rulings append`.
+- **Any other line is work.** It stays as it is, for step 2. Step 2 ends it
+  as a pointer, `<text>: moved to <phase id>`, or as a partner item.
 
 Write the list back whole with
 `record.py set-closing-key REC ID unfinished replace`.
@@ -240,14 +253,24 @@ apply the **intent test**. Does the change alter one of these?
      umbrella, `set` it to null so that its Design stage runs. Write the
      line now with `record.py set-closing-key`, key `learned`, mode
      `append`, so that the `replan` write keeps it.
-- **Each unfinished finding that is not a partner item:** move it to the
-  phase it belongs to, the same way as a technical design change. Name
-  the id it came from (`from K2: Task K2.3: …`). The moved text lives
-  only at its destination. Its line in `unfinished` keeps only the
-  pointer: the id and the phase it went to (`Task K2.3: moved to K3`).
+- **Each unfinished work line that is not a partner item** (the lines
+  that step 1 left as they were) ends in one of 2 ways. The phase must
+  fit: the purpose and limits in its Phases entry contain the work. A
+  phase whose limits leave the work out never gets it.
+  1. **Moved to a later phase that fits:** move it the same way as a
+     technical design change. Name the id it came from
+     (`from K2: Task K2.3: …`). The moved text lives only at its
+     destination. Its line in `unfinished` keeps only the pointer:
+     `<text>: moved to <phase id>`, with the id (`Task K2.3: moved to K3`).
+  2. **A partner item,** if no later phase fits, or none is left. Rewrite
+     the line by step 1's rule for a partner item, with the five parts.
+     Its open question is "work with no phase: do it, defer it as a
+     debt, or drop it". Its interim default is "not done". It is
+     non-blocking: it waits for the end of the effort.
+
   Read the list with `record.py get REC ID closing.unfinished`. Write each
-  moved line and its pointer as 1 `[old, new]` pair, with
-  `record.py set-closing-key REC ID unfinished edit`.
+  line and its new form (a pointer, or a partner item) as 1 `[old, new]`
+  pair, with `record.py set-closing-key REC ID unfinished edit`.
 
 **Yes: do not rule.** The change is a partner item. So is each open
 partner-item line that step 1 wrote. Its interim default decides where
@@ -275,6 +298,14 @@ it goes:
   to `record.py set-phases` for the drop, take that
   pointer off the line, with the space before it. The item is open
   again, and it blocks nothing.
+- **If this re-plan drops a phase, each line moved to that phase comes
+  back.** A pointer to a dropped phase is no owner. Find each line that
+  ends in `: moved to <the dropped id>`, in the `unfinished` of every
+  phase. Rewrite it as a partner item of its raising phase, with the moved
+  text, copied from where the move put it. Use step 1's rule, with the
+  question "work with no phase: do it, defer it as a debt, or drop it" and
+  the interim default "not done". Write it as an `[old, new]` pair, with
+  `record.py set-closing-key REC <raising phase id> unfinished edit`.
 
 For a blocking item:
 

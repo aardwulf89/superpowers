@@ -55,6 +55,14 @@ has $C 'learned edit'
 has $C 'Leave out what later phases get elsewhere'
 has $C 'It repeats the project'"'"'s instructions or a gate'
 
+# L1.2: every work line gets an owner; the close does no work.
+has $C 'work with no phase: do it, defer it as a debt, or drop it'
+has $C 'The close never does the work itself'
+has $C ': moved to <phase id>'
+has $C 'rulings append'
+S=skills/chaining-plans/SKILL.md
+has $S 'no work line is unowned'
+
 if ((failures)); then
   echo "FAIL: $failures of $checks close-text checks" >&2
   exit 1

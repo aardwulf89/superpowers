@@ -160,7 +160,8 @@ the brainstorm, and every Design stage reads it. Each close keeps both
 `learned` lists small and true. A `Partner item:` line in `unfinished`, or
 a question in `partner_questions`, holds what only your human partner
 settles. No stage settles it. An effort is closed out only when each item has your
-human partner's disposition and none is `[carried]`.
+human partner's disposition, none is `[carried]`, and no work line is unowned
+(`references/record.md`).
 
 ## Tasks
 
