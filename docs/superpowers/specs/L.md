@@ -162,6 +162,10 @@ Step 1's sort and step 2's re-plan change:
 - `record.md` documents the pointer form and the rule, and replaces its
   shape comment "with the phase it was moved to, or 'none' and why": a
   line that needs no work is not kept (§ 2).
+- `chaining-plans/SKILL.md` § "Where Things Live" (the `closing`
+  paragraph: "An effort is closed out only when each item has your human
+  partner's disposition") also counts unowned lines.
+
 ### 4. Small work from a partner's answer is done in place (#12) (`chaining-plans/references/resume.md`)
 
 Today, an answer in the end round that calls for work always adds a phase
@@ -175,7 +179,10 @@ only.
   that size is typical (U6's quality scenario).
 - **Plainly small:** the agent does it in the session that took the answer,
   on `base` in the main checkout, with the project's gates run by the
-  commit. The commit subject carries the raising phase id
+  commit. This is the one exception to "never implement on `base`"
+  (`resume.md` Build) and to the standing approval's "the phase's own
+  branch only" (`SKILL.md`). Your human partner's answer authorizes it,
+  not the standing approval. Both places name the exception. The commit subject carries the raising phase id
   (`docs(U5): …` or `fix(U5): …`). The partner item gets
   `[settled: <phase id>]`, as today. The commit id is bookkeeping: git
   holds it.
@@ -202,12 +209,20 @@ only.
   difference and refuses. A caller copies each existing phase's `closing`
   from a fresh read into the value file, as `record.md` already says.
   *(Author's call.)*
-- **A merge** joins the absorbed phases' `rulings` and `unfinished` into
-  the kept phase with `set-closing-key … append` first. Then `set-phases`
-  removes the absorbed phases, and the kept phase's `closing` in the file
-  matches the record. `record.md`'s merge rule says this order.
-- A split's first part keeps the split phase's id, so its `closing` is kept
-  by the same rule.
+- **A phase that leaves the array keeps its `closing` too.** A split
+  removes the split phase (`K2`) and adds new ids (`K2a`, `K2b`, …), and
+  its first part takes the split phase's `closing` (`record.md`). So for
+  each id that leaves, if its `closing` in the record is not null, exactly
+  one new id in the file must carry that same `closing` (JSON equality).
+  Every other new id must have a null `closing`. Else `set-phases`
+  refuses: `record set-phases: <id>: its closing must pass whole to one
+  new phase`, and writes nothing.
+- **A merge** first joins the absorbed phases' `rulings` and `unfinished`
+  into the kept phase with `set-closing-key … append`. Then it clears each
+  absorbed phase's `closing` with `record.py set REC <id> closing --value
+  null`. Then `set-phases` removes the absorbed phases. The kept phase's
+  `closing` in the file matches the record. `record.md`'s merge rule says
+  this order.
 
 ### 6. Issues are recorded at the start and closed when the work lands
 
@@ -226,6 +241,15 @@ only.
   After Option 1's merge and the push of `base`:
   1. Read the plan's `**Spec:**` line, then the spec's `**Issues:**` line.
      No plan, no spec or no line: nothing to do.
+     - **Finishing learns the plan from its caller.** Today it gets no plan
+       path. `subagent-driven-development` and `executing-plans` name the
+       plan when they invoke finishing, and chaining-plans' missed git ops
+       name the phase's `plan`.
+     - **A spec with a `## Phases` section is an umbrella.** Read only the
+       `**Issues:**` line of the entry `### <plan id>: …` (the plan id is
+       the phase id), never the umbrella's top line. A phase whose `spec`
+       is the umbrella would otherwise close every issue of the effort at
+       its first merge.
   2. For each issue, compare its ask with what the merged work did.
   3. **Fully solved:** close it with `gh issue close <n> --comment`, naming
      the commits. Your human partner chose that the agent closes on its
