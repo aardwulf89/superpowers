@@ -40,6 +40,7 @@ has $F '## Phases'
 has $F '### <plan id>:'
 has $F 'Closes #<n>'
 has $F 'owner/repo#n'
+has skills/chaining-plans/references/resume.md 'answer option 1 with the push of `base`'
 for f in skills/subagent-driven-development/references/final-review.md skills/executing-plans/SKILL.md skills/chaining-plans/references/resume.md; do
   has "$f" 'name the plan'
 done

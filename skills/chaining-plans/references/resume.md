@@ -110,9 +110,8 @@ assignment and a command.
    main checkout, with `base` checked out, run
    `git push --dry-run origin <base>`. For a phase built in place, check
    out `base` for this command, and `<branch>` again after it. If it
-   fails, that is a refused push: stop now. Check before the merge
-   because option 1 deletes the branch and removes the worktree before it
-   pushes.
+   fails, that is a refused push: stop now. Check before the merge, so a
+   refused push stops the work before anything merges.
 4. **Invoke `finishing-a-development-branch`** fresh through the Skill
    tool, from the branch's worktree. Enter the worktree as in the
    `cut-off` row (in Claude Code, `EnterWorktree` with its `path`). Give
@@ -121,9 +120,10 @@ assignment and a command.
    safeguards run as it words them: the full suite before the menu, the
    suite again on the merged result, and its worktree cleanup rules.
 5. **Answer its menu with `git ops`:**
-   - **No open PR:** choose option 1. Then, if `git ops` calls for it,
-     push `base`: `git -C <main checkout> push origin <base>`. Then
-     delete the remote branch, only if
+   - **No open PR:** choose option 1. When `git ops` calls for the push,
+     answer option 1 with the push of `base`: finishing pushes `base`
+     and then runs its issue step, so push nothing after it returns.
+     Then delete the remote branch, only if
      `git ls-remote --heads origin <branch>` lists it:
      `git push origin --delete <branch>`.
    - **An open PR:**
