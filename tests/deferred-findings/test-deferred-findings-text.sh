@@ -42,8 +42,9 @@ for f in $S $E; do
   has "$f" 'work that someone must still do, or a question only your human partner can answer'
 done
 # The Finish texts cite the definition instead of restating it.
+has skills/subagent-driven-development/references/final-review.md 'after "Rulings I made", as references/deferred-findings.md says'
+has skills/executing-plans/SKILL.md 'the id it concerns, as references/deferred-findings.md says'
 for f in skills/subagent-driven-development/references/final-review.md skills/executing-plans/SKILL.md; do
-  has "$f" 'as references/deferred-findings.md says'
   lacks "$f" 'work that someone must still do, or a question only your human partner can answer'
 done
 

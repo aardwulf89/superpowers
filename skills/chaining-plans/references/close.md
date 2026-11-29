@@ -293,10 +293,12 @@ it goes:
   becomes a partner-item line in this phase's `unfinished`.** Then the
   drop does not lose it. A question that came from a partner-item line
   gets no new line: that line ends in
-  `→ partner_questions of <the dropped id>`. In the array that you give
-  to `record.py set-phases` for the drop, take that
-  pointer off the line, with the space before it. The item is open
-  again, and it blocks nothing.
+  `→ partner_questions of <the dropped id>`. Take that
+  pointer off the line, with the space before it, as an `[old, new]` pair, with
+  `record.py set-closing-key REC <phase id> unfinished edit`. Do it
+  before the `set-phases` of the drop, as "Write each such pointer
+  before the `set-phases`" in `references/record.md` says. The item is
+  open again, and it blocks nothing.
 - **If this re-plan drops a phase, each line moved to that phase comes
   back.** A pointer to a dropped phase is no owner. Find each line that
   ends in `: moved to <the dropped id>`, in the `unfinished` of every
