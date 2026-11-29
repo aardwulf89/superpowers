@@ -63,6 +63,11 @@ has $RM 'nine keys'
 lacks $RM 'ten keys'
 has $RM 'docs(<id>): record'
 lacks $RM 'whose `branch` is null'
+lacks $RM "or 'none' and why"
+has $RM ': moved to <phase id>'
+has $RM 'record set-phases: <id>: closing differs from the record; set-phases does not write closing'
+has $RM 'record set-phases: <id>: its closing must pass whole to one new phase'
+has $RM 'closing --value null'
 
 has $C/references/create.md 'docs/superpowers/efforts/<id>.json'
 has $C/references/create.md 'superpowers-extended-cc:chaining-plans'

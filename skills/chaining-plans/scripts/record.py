@@ -192,11 +192,43 @@ def unfinished_lines(ph: Any) -> list:
             if isinstance(x, str) and x.startswith(ITEM_PREFIX)]
 
 
+POINTER = re.compile(r": moved to (\S+)$")
+
+
+def is_closed(ph: Any) -> bool:
+    """A phase whose closing is a dict with a replan that is not null."""
+    closing = ph.get("closing") if isinstance(ph, dict) else None
+    return isinstance(closing, dict) and closing.get("replan") is not None
+
+
+def unowned_lines(record: dict, ph: Any) -> list:
+    """The lines of a closed phase's closing.unfinished that no one owns.
+
+    A partner item is owned by its own disposition. Any other line is owned
+    only by a pointer ': moved to <id>' at its end, to a phase of the record
+    that is not dropped."""
+    if not is_closed(ph):
+        return []
+    unfinished = ph["closing"].get("unfinished")
+    if not isinstance(unfinished, list):
+        return []
+    status = {p.get("id"): p.get("status") for p in record["phases"] if isinstance(p, dict)}
+    out = []
+    for x in unfinished:
+        if not isinstance(x, str) or x.startswith(ITEM_PREFIX):
+            continue
+        m = POINTER.search(x)
+        if m is None or m.group(1) not in status or status[m.group(1)] == "dropped":
+            out.append(x)
+    return out
+
+
 def open_items(record: dict) -> list:
-    """Every partner item with no disposition, in every phase, in array order."""
+    """Every partner item with no disposition, then every unowned line, in every phase, in array order."""
     return [{"phase": ph.get("id"), "item": x}
             for ph in record["phases"]
-            for _, x in unfinished_lines(ph) if disposition(x) is None]
+            for x in ([x for _, x in unfinished_lines(ph) if disposition(x) is None]
+                      + unowned_lines(record, ph))]
 
 
 def efforts_dir_of(override: str | None = None) -> Path:
@@ -376,11 +408,37 @@ def cmd_set(args: argparse.Namespace) -> int:
     return 0
 
 
+def check_closings(old: list, new: list) -> None:
+    """Refuse a set-phases that changes a closing or loses one.
+
+    An id in both arrays keeps its closing (equal as parsed JSON). The non-null
+    closing of a leaving id passes whole to exactly one new id, and a new id's
+    non-null closing comes from exactly one leaving id."""
+    old_by_id = {dumps(ph["id"]): ph for ph in old if isinstance(ph, dict) and "id" in ph}
+    new_by_id = {dumps(ph["id"]): ph for ph in new}
+    for key, ph in new_by_id.items():
+        if key in old_by_id and ph["closing"] != old_by_id[key].get("closing"):
+            raise Refused(f"{ph['id']}: closing differs from the record; set-phases does not write closing")
+    leaving = [ph for key, ph in old_by_id.items() if key not in new_by_id and ph.get("closing") is not None]
+    arriving = [ph for key, ph in new_by_id.items() if key not in old_by_id and ph["closing"] is not None]
+    unused = list(arriving)
+    for ph in leaving:
+        for cand in unused:
+            if cand["closing"] == ph["closing"]:
+                unused.remove(cand)
+                break
+        else:
+            raise Refused(f"{ph['id']}: its closing must pass whole to one new phase")
+    if unused:
+        raise Refused(f"{unused[0]['id']}: its closing must pass whole to one new phase")
+
+
 def cmd_set_phases(args: argparse.Namespace) -> int:
     record = load_record(args.rec)
     value = read_value(args)
     if not whole_phases(value):
         raise Refused("the value is not an array of whole phases with distinct ids")
+    check_closings(record["phases"], value)
     record["phases"] = value
     write_record(args.rec, record)
     return 0

@@ -74,7 +74,7 @@ read them from git (Phase states).
 ```json
 {
   "rulings": ["every ruling of the phase's design, plan and build"],
-  "unfinished": ["each 'Unfinished' line, with the phase it was moved to, or 'none' and why"],
+  "unfinished": ["each 'Unfinished' line: a partner item, or a pointer to the phase that owns it"],
   "learned": ["the answer to each waits_on question, then the surprises"],
   "replan": [
     { "intent": false, "borderline": false, "change": "...", "affects": ["K3"], "why": "...", "alternative": "..." }
@@ -93,6 +93,14 @@ read them from git (Phase states).
   line: `[settled: <phase id>]`, `[dropped]`, `[carried]` or
   `[adopted by <phase id>]`. A line with none of them is open. Only your
   human partner gives a disposition.
+
+  A pointer is any other line that ends in `: moved to <phase id>` (the id
+  is 1 token, with no spaces). Once the close is done, every line of
+  `unfinished` is a partner item or a pointer. A closed phase's line that is
+  neither is unowned, and an unowned line is open: it counts for `pick` and
+  `open-efforts`, as an open partner item does. A pointer to a `dropped`
+  phase, or to an id that is not in the record, is unowned too. A line in a
+  phase that is not closed (`replan` null) does not count.
 
 ## Phase states
 
@@ -307,7 +315,16 @@ above and no id repeats. For a split, merge, reorder or drop:
 2. Write the new array to a value file.
 3. Pass the file to `record.py set-phases` with `--value-file`.
 
-Never build the array from memory.
+Never build the array from memory. Each existing phase's `closing` is
+copied from that fresh read into the value file: `set-phases` does not write
+a `closing`, it only checks them. It fails, and writes nothing, with:
+- `record set-phases: <id>: closing differs from the record; set-phases does not write closing`,
+  when a phase that is in both arrays has a `closing` that differs (equal
+  JSON values do not differ, whatever their key order; null and set do);
+- `record set-phases: <id>: its closing must pass whole to one new phase`,
+  when a leaving phase's non-null `closing` does not reappear, equal, on
+  exactly one new id, or when a new id carries a `closing` that no leaving
+  phase had.
 
 These rules hold for every split, merge, reorder or drop, from a close or
 from the Plan stage of Resume:
@@ -323,6 +340,7 @@ from the Plan stage of Resume:
   - A part that splits again alternates to a number (`K2a` into `K2a1`,
     `K2a2`).
   - The first part takes the split phase's `spec` and `closing`.
+    `set-phases` checks that the `closing` passes whole to one part.
   - Every other part is a new phase with all nine keys, the split phase's
     `spec` and a null `closing`. The split phase's design, or the umbrella,
     covers every part, and each part's plan says which part it builds.
@@ -342,7 +360,12 @@ from the Plan stage of Resume:
   - Its `spec` and `plan` are null, so its Design stage writes 1 design for
     the whole.
   - Its `closing` is null if all of theirs are null. Else it joins their
-    `rulings` and `unfinished`, with `learned` and `replan` null.
+    `rulings` and `unfinished`, with `learned` and `replan` null. In this
+    order: append each absorbed phase's `rulings` and `unfinished` to the
+    kept phase (`record.py set-closing-key REC <kept id> <key> append`),
+    then `record.py set REC <absorbed id> closing --value null` for each
+    absorbed phase, then `record.py set-phases`. `set-phases` does not write
+    a `closing`, and refuses to lose one.
   - Merges happen only in a close. Name any design file that the merged
     phases had, in a line of the closing phase's `learned` that names the
     merged phase. Write that line at once with `record.py set-closing-key`:

@@ -225,6 +225,20 @@ check "carried lists nothing for it, and says nothing" "0:[]" "$st:$out"
 write_rec "$TMP/po.json" "$(phase K4 known open '[]' '["Partner item: x. Default: as is."]')"
 check "pick: the open phase wins over an open item" "id:K4" "$(run_pick "$TMP/po.json")"
 
+# pick: unowned work lines (L § 3)
+write_rec "$TMP/pu.json" "$(phase K1 known closed '[]' '["K1: a false comment at a.go:3"]')"
+check "pick: an unowned work line in a closed phase is open" items "$(run_pick "$TMP/pu.json")"
+write_rec "$TMP/pp.json" "$(phase K1 known closed '[]' '["Task K1.2: moved to K2"]')" "$(phase K2 known closed '[]')"
+check "pick: a pointer to a live phase is owned" none "$(run_pick "$TMP/pp.json")"
+write_rec "$TMP/pdp.json" "$(phase K1 known closed '[]' '["Task K1.2: moved to K4"]')" "$(phase K4 dropped open '[]')"
+check "pick: a pointer to a dropped phase is open" items "$(run_pick "$TMP/pdp.json")"
+write_rec "$TMP/pgp.json" "$(phase K1 known closed '[]' '["Task K1.2: moved to K9"]')"
+check "pick: a pointer to an id not in the record is open" items "$(run_pick "$TMP/pgp.json")"
+write_rec "$TMP/pmp.json" "$(phase K1 known closed '[]' '["K1: moved to K2 is what the note says, but nothing moved"]')" "$(phase K2 known closed '[]')"
+check "pick: 'moved to' that is not at the end is no pointer" items "$(run_pick "$TMP/pmp.json")"
+write_rec "$TMP/puo.json" "$(phase K4 known open '[]' '["K4: a false comment"]')" "$(phase K1 known closed '[]')"
+check "pick: a line in a phase that is not closed does not count" "id:K4" "$(run_pick "$TMP/puo.json")"
+
 # open-efforts with partner items, and carried
 CI="$TMP/items"
 write_rec "$CI/A.json" "$(phase K4 known open '[]')"
@@ -235,6 +249,13 @@ st=0; out=$(cd "$R" && record open-efforts --efforts-dir "$CI" 2>"$TMP/oe.err") 
 check "open-efforts lists open phases and open items" "0:$CI/A.json
 $CI/B.json" "$st:$out"
 if grep -q "$CI/D.json" "$TMP/oe.err"; then pass "open-efforts names the unreadable record"; else fail "open-efforts names the unreadable record"; fi
+
+# open-efforts lists a record whose only open work is an unowned line
+CU="$TMP/unowned"
+write_rec "$CU/A.json" "$(phase K1 known closed '[]' '["K1: a false comment at a.go:3"]')"
+write_rec "$CU/B.json" "$(phase K1 known closed '[]' '["Task K1.2: moved to K2"]')" "$(phase K2 known closed '[]')"
+check "open-efforts lists a record with an unowned line, not one with a pointer" "$CU/A.json" \
+  "$(cd "$R" && record open-efforts --efforts-dir "$CU")"
 
 CC="$TMP/carried"
 write_rec "$CC/A.json" "$(phase K1 known closed '[]' '[]')" \
@@ -424,6 +445,35 @@ refuses "set-phases refuses an object" "$P" record set-phases "$P" --value "$one
 refuses "set-phases refuses a phase missing a key" "$P" record set-phases "$P" \
   --value "[$(jq -c 'del(.title)' <<<"$one")]"
 refuses "set-phases refuses a repeated id" "$P" record set-phases "$P" --value "[$one,$one]"
+
+# set-phases guards closing (L § 5)
+C='{"rulings":["r"],"unfinished":["Partner item: x. Default: as is. [settled: K1]"],"learned":null,"replan":null}'
+withc() { jq -c --argjson c "$1" '.closing = $c' <<<"$2"; }
+G="$TMP/guard.json"
+write_rec "$G" "$(withc "$C" "$(phase K1 known open '[]')")" "$(phase K2 known open '["K1"]')"
+stale="[$(phase K1 known open '[]'),$(phase K2 known open '["K1"]'),$(phase K3 known open '["K2"]')]"
+refuses "set-phases refuses a stale closing of an existing id" "$G" record set-phases "$G" --value "$stale"
+err=$(record set-phases "$G" --value "$stale" 2>&1 >/dev/null || true)
+check "set-phases names the stale id" "record set-phases: K1: closing differs from the record; set-phases does not write closing" "$err"
+reordered="$(jq -c '{replan, learned, unfinished, rulings}' <<<"$C")"
+ok="[$(withc "$reordered" "$(phase K1 known open '[]')"),$(phase K2 known open '["K1"]'),$(phase K3 known open '["K2"]')]"
+record set-phases "$G" --value "$ok"
+check "set-phases accepts an equal closing in another key order" 3 "$(jq '.phases | length' "$G")"
+# split of K1 (which has a closing) into K1a, K1b
+split_ok="[$(withc "$C" "$(phase K1a known open '[]')"),$(phase K1b known open '["K1a"]'),$(phase K2 known open '["K1b"]'),$(phase K3 known open '["K2"]')]"
+split_two="[$(withc "$C" "$(phase K1a known open '[]')"),$(withc "$C" "$(phase K1b known open '["K1a"]')"),$(phase K2 known open '["K1b"]'),$(phase K3 known open '["K2"]')]"
+split_none="[$(phase K1a known open '[]'),$(phase K1b known open '["K1a"]'),$(phase K2 known open '["K1b"]'),$(phase K3 known open '["K2"]')]"
+refuses "set-phases refuses a split where two parts carry the closing" "$G" record set-phases "$G" --value "$split_two"
+refuses "set-phases refuses a split that loses the closing" "$G" record set-phases "$G" --value "$split_none"
+err=$(record set-phases "$G" --value "$split_none" 2>&1 >/dev/null || true)
+check "set-phases names the leaving id" "record set-phases: K1: its closing must pass whole to one new phase" "$err"
+# a new id with a closing no leaving phase had
+fresh="[$(phase K1 known open '[]'),$(withc "$C" "$(phase K2 known open '["K1"]')"),$(phase K3 known open '["K2"]')]"
+refuses "set-phases refuses a new id that carries a closing nobody had" "$P" record set-phases "$P" --value "$fresh"
+err=$(record set-phases "$P" --value "$fresh" 2>&1 >/dev/null || true)
+check "set-phases names the new id" "record set-phases: K2: its closing must pass whole to one new phase" "$err"
+record set-phases "$G" --value "$split_ok"
+check "set-phases accepts a split whose first part carries the closing" "$(jq -c . <<<"$C")" "$(jq -c '.phases[0].closing' "$G")"
 
 # new-record
 N="$TMP/new/e/effort.json"
