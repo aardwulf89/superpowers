@@ -65,6 +65,7 @@ nothing guarantees that they are closed once the work lands.
   disposition suffixes, the `moved to` pointer, `learned`.
 - A change to the record's JSON schema, or a migration of existing records.
 - Filing issues, or touching issues the spec does not name.
+- Any change to lairage or its records. Lairage is only the evidence.
 
 ## Anti-goals
 
@@ -147,9 +148,7 @@ Step 1's sort and step 2's re-plan change:
   a pointer is open. `open_items` counts it, so `pick` prints `items`, and
   `open-efforts` lists the effort. The pointer form is the one the close
   writes today: `<text>: moved to <phase id>`, matched at the end of the
-  line (`Task K2.3: moved to K3`, and lairage's
-  `U2: the unmeasured client suite after the fix wave: moved to U3`, both
-  match).
+  line (`Task K2.3: moved to K3`).
 - **A pointer to a dropped phase is not an owner.** `open_items` counts it
   as open too. *(Builder's call, settled by the author: otherwise a drop
   would lose work again.)* When a close drops a phase, it brings back each
@@ -163,10 +162,6 @@ Step 1's sort and step 2's re-plan change:
 - `record.md` documents the pointer form and the rule, and replaces its
   shape comment "with the phase it was moved to, or 'none' and why": a
   line that needs no work is not kept (§ 2).
-- **Existing records are read by the new rule, with no rewrite.** A closed
-  record that holds unowned lines opens again. In lairage, effort U does:
-  its U2, U4 and U5 lines are the work this spec is about.
-
 ### 4. Small work from a partner's answer is done in place (#12) (`chaining-plans/references/resume.md`)
 
 Today, an answer that calls for work always adds a phase (§ 5 "The
