@@ -164,8 +164,11 @@ Step 1's sort and step 2's re-plan change:
   line that needs no work is not kept (§ 2).
 ### 4. Small work from a partner's answer is done in place (#12) (`chaining-plans/references/resume.md`)
 
-Today, an answer that calls for work always adds a phase (§ 5 "The
-answers"; the intent round; § 3 answers outside a round).
+Today, an answer in the end round that calls for work always adds a phase
+(`resume.md` § 5 "The answers"). That is the only place where partner work
+adds a phase: an intent-round answer changes the intent of a phase that
+exists, and a split divides one. So this path applies to the end round
+only.
 
 - **The size test:** the work touches at most a few lines of one or two
   files, needs no design decision, and needs no new test. A docs edit of
