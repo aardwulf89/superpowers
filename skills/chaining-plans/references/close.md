@@ -237,7 +237,7 @@ apply the **intent test**. Does the change alter one of these?
   follow the rules under `set-phases` in `references/record.md`. Then
   commit the umbrella's Phases section to match, on `base`. Split parts
   get their own entries (`### K2a: …`). In a close, this phase counts as
-  closed for the `status` of a new phase.
+  closed for the `status` of a new phase. Never split a phase for size.
 - **The technical design of a phase:** never put a technical change into
   the umbrella. Put the change in the first place that applies:
   1. If the phase has a `plan`, put the change in its plan file, and in

@@ -52,5 +52,8 @@ Both rested on the premise that the data refutes. Picked: remove the cut.
 - `skills/writing-plans/SKILL.md` § Scope Check: drop both "too big for 1
   plan, ask your human partner" sentences. A phase and a spec with no
   Phases section are each planned whole; nothing is cut for size.
+- `skills/chaining-plans/references/close.md`, the split that a close
+  rules on alone: "Never split a phase for size." A close that needs a
+  split for another reason keeps that rule.
 - `tests/several-plans/test-writing-plans-text.sh`: pin the new lines.
 - Each changed line passes `scripts/ste-changed.py`.

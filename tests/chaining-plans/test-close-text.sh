@@ -31,6 +31,7 @@ lacks() {
 
 C=skills/chaining-plans/references/close.md
 
+has $C 'Never split a phase for size.'
 has $C 'show <ref>:docs/superpowers/plans/<phase id>.build.json'
 has $C '--ancestry-path <anchor>..<end>'
 has $C 'git log --format=%H -1 <ref> -- docs/superpowers/plans/<phase id>.build.json'
