@@ -2,6 +2,7 @@
 # Pins the STE changed-lines gate (spec M1.1): scripts/ste-changed.py reports
 # vale STE alerts only on lines a branch changed in skills/**/*.md, counts an
 # untracked skills file as changed on every line, and exits 1 when it reports.
+# A failed git or a missing vale exits 2 with a one-line message.
 #
 # Usage: tests/ste-changed/test-ste-changed.sh
 set -euo pipefail
@@ -43,7 +44,14 @@ commit_skills() {
 
 run_gate() {
   STATUS=0
-  OUT="$(python3 -I "$TMP/scripts/ste-changed.py" --config "$CONFIG" 2>&1)" || STATUS=$?
+  OUT="$(python3 -I "$TMP/scripts/ste-changed.py" --config "$CONFIG" "$@" 2>&1)" || STATUS=$?
+}
+
+# A failed git or a missing vale exits 2 with a message, not a traceback.
+expect_error() {
+  [ "$STATUS" -eq 2 ] || fail "$1 exited $STATUS, expected 2: $OUT"
+  ! grep -qF 'Traceback' <<<"$OUT" || fail "$1 printed a traceback: $OUT"
+  grep -qF "$2" <<<"$OUT" || fail "$1 lacks '$2': $OUT"
 }
 
 # Clean added line: the unchanged alert on line 1 must not be reported.
@@ -70,5 +78,23 @@ printf 'Another; semicolon.\n' > "$TMP/skills/y/SKILL.md"
 run_gate
 [ "$STATUS" -eq 1 ] || fail "untracked alert exited $STATUS, expected 1: $OUT"
 grep -qF 'y/SKILL.md:1:' <<<"$OUT" || fail "untracked file alert not reported: $OUT"
+
+# No main branch: the default base fails.
+git -C "$TMP" branch -q -m main trunk
+run_gate
+expect_error "no main" "ste-changed: git merge-base"
+git -C "$TMP" branch -q -m trunk main
+
+# A bad --base.
+run_gate --base no-such-ref
+expect_error "bad base" "ste-changed: git diff"
+
+# No vale on PATH.
+mkdir -p "$TMP/bin"
+ln -s "$(command -v git)" "$TMP/bin/git"
+PY="$(command -v python3)"
+STATUS=0
+OUT="$(PATH="$TMP/bin" "$PY" -I "$TMP/scripts/ste-changed.py" --config "$CONFIG" 2>&1)" || STATUS=$?
+expect_error "no vale" "ste-changed: vale"
 
 echo "PASS: ste-changed gate reports only changed-line alerts"

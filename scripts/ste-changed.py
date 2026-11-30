@@ -6,7 +6,8 @@ Usage: python3 scripts/ste-changed.py [--base <ref>] [--config <vale.ini>]
 --base defaults to `git merge-base HEAD main`. Uncommitted edits count, since
 the diff compares the base with the working tree. Untracked skills files count
 on every line. Prints one `path:line:col:Check:Message` line per alert on a
-changed line and exits 1; otherwise prints a PASS line and exits 0.
+changed line and exits 1; otherwise prints a PASS line and exits 0. If git
+or vale fails, prints one `ste-changed: …` line to stderr and exits 2.
 """
 import argparse
 import json
@@ -19,12 +20,26 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
 
 
+def die(message):
+    sys.stderr.write(f"ste-changed: {message}\n")
+    sys.exit(2)
+
+
+def run(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True)
+    except FileNotFoundError:
+        die(f"{cmd[0]} is not installed")
+
+
 def git(*args):
-    return subprocess.run(["git", "-C", REPO, *args],
-                          capture_output=True, text=True, check=True).stdout
+    proc = run("git", "-C", REPO, *args)
+    if proc.returncode:
+        die(f"git {args[0]} failed: {proc.stderr.strip()}")
+    return proc.stdout
 
 
-def changed_lines(rel):
+def changed_lines(rel, base, untracked):
     """Map a changed skills file to its set of changed line numbers."""
     absolute = os.path.join(REPO, rel)
     if not os.path.exists(absolute):
@@ -57,18 +72,16 @@ files = sorted(f for f in set(tracked) | untracked if f.endswith(".md"))
 reported = []
 if files:
     absolute = [os.path.join(REPO, f) for f in files if os.path.exists(os.path.join(REPO, f))]
-    proc = subprocess.run(["vale", "--config", args.config, "--output", "JSON", *absolute],
-                          capture_output=True, text=True)
+    proc = run("vale", "--config", args.config, "--output", "JSON", *absolute)
     if proc.stdout.strip():
         data = json.loads(proc.stdout)
     else:
         if proc.returncode:
-            sys.stderr.write(proc.stderr)
-            sys.exit(2)
+            die(f"vale failed: {proc.stderr.strip()}")
         data = {}
     for path, alerts in data.items():
         rel = os.path.relpath(os.path.realpath(path), os.path.realpath(REPO))
-        changed = changed_lines(rel)
+        changed = changed_lines(rel, base, untracked)
         for alert in alerts:
             if alert["Line"] in changed:
                 col = alert["Span"][0]
