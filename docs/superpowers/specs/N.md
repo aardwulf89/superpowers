@@ -149,8 +149,14 @@ About 40 lines, in this order:
    - No done phase has a size (output `none`, or every line `no tasks
      file`): do not cut. With no baseline, a cut rests on a guess, and an
      overrun is recoverable.
-   - Cut only if the outline is larger than the largest done phase on
-     both `files` and `frontier`. Otherwise plan the phase whole.
+   - The baseline is the largest `files` of any done phase, and the
+     largest `frontier` of any done phase, each taken on its own. They
+     can come from 2 different phases.
+   - If any done phase prints `unknown` above 0, or the outline has a
+     task with no tier, drop `frontier`: compare on `files` alone. A
+     missing tier reads as 0, which would make the baseline look small.
+   - Cut only if the outline is larger than the baseline on every
+     measure that is compared. Otherwise plan the phase whole.
 3. **Check that the cut is technical.** Each part stays inside the
    phase's Purpose, Limits and Decided lines, and the cut does not change
    what the partner sees work first. If a cut fails this check, do not
@@ -158,20 +164,22 @@ About 40 lines, in this order:
 4. **Choose the part.** The first part is the tasks of this session: a
    set from the outline, closed under `blockedBy`, that lands on its own
    (every gate passes, and no behavior is moved halfway). Take the
-   largest such set that is within the largest done phase on both
-   measures. Every other task goes to the rest.
-5. **Write the split.** Apply `set-phases` as `references/record.md`
-   says, with 2 parts: the part and the rest. Edit the umbrella's Phases
-   section to match: each entry's Purpose names its own tasks; the rest
-   depends on the part, and every dependent of the cut phase depends on
-   the rest. Commit both on `base`:
-   `docs(<id>): split <id> into <part> and <rest>`.
+   largest such set that is within the baseline on every compared
+   measure. Every other task goes to the rest.
+5. **Write the split.** It is an ordinary split of `references/record.md`
+   § `set-phases`, with 2 parts, the part and the rest, and it follows
+   every rule there: the ids, the `closing`, the pointers, the
+   dependents (each depends on both parts), and the Phases section (the
+   old entry's words, divided, with nothing added). The rest depends on
+   the part. `size.md` restates none of these rules; it points to them.
+   Commit on `base`: `docs(<id>): split <id> into <part> and <rest>`.
 6. **Plan the part.** From here on, this session's phase is the part.
    Its id is the plan id, and its tasks are `<part id>.1`, `<part id>.2`, ….
 7. **Log the judgment** with the Plan stage's rulings, cut or not:
-   `Size: <id> outline files=<n> frontier=<n>; largest done <id>
-   files=<n> frontier=<n> (record.py size); <cut into <part> and <rest> |
-   kept whole: <reason>>`.
+   `Size: <id> outline files=<n> frontier=<n>; baseline files=<n> (<id>)
+   frontier=<n> (<id>) (record.py size); <cut into <part> and <rest> |
+   kept whole: <reason>>`. When `frontier` is dropped, the line says
+   `frontier not compared: <n> tasks with no tier`.
 
 ### 4. Resume (`chaining-plans/references/resume.md`)
 
@@ -187,6 +195,13 @@ session's phase is the part from that point on; `set` `plan` on the part.
   partner sees the numbers each time and can calibrate the rule.
 - The outline lives in the agent's working context, not in a file: a
   file named for the phase id would need a rename after a cut.
+- The baseline takes each measure's maximum on its own, so 2 phases can
+  supply it. No tie-break rule is needed.
+- A missing tier drops the `frontier` measure instead of reading as 0.
+  `modelTier` exists only where model routing is set up.
+- A peel is an ordinary split under `record.md`'s `set-phases` rules,
+  with no exception. Each dependent depends on both parts, which is
+  stricter than "on the rest" and needs no new rule.
 
 ## Left to the builder
 
