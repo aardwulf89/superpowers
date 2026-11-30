@@ -28,10 +28,11 @@ close. A cut for size in the middle of a run has no grounds.
 ## Goals
 
 - Inside an effort, `writing-plans` plans the whole phase it is given.
-- A spec with no Phases section that is too big for 1 plan still goes to
-  the partner: that cut decides whether the work becomes an effort.
-- `writing-plans` names that question as the one exception to "Do NOT ask
-  the user questions during write-plan".
+- A spec with no Phases section is 1 plan, planned whole. Brainstorming's
+  "Size the Work" already sets the count of plans with the partner, and
+  a question at plan time would rest on the same unmeasured "too big".
+- `writing-plans` never cuts a spec or a phase for size, and asks no
+  size question.
 
 ## Non-goals
 
@@ -48,11 +49,8 @@ Both rested on the premise that the data refutes. Picked: remove the cut.
 
 ## The change
 
-- `skills/writing-plans/SKILL.md` § Scope Check: drop "If that phase is
-  too big for 1 plan, ask your human partner: the cut is theirs." Add that
-  the plan covers the whole phase, whatever its size.
-- `skills/writing-plans/SKILL.md`, the "Do NOT ask the user questions
-  during write-plan" line: add the exception of the Scope Check for a spec
-  with no Phases section.
+- `skills/writing-plans/SKILL.md` § Scope Check: drop both "too big for 1
+  plan, ask your human partner" sentences. A phase and a spec with no
+  Phases section are each planned whole; nothing is cut for size.
 - `tests/several-plans/test-writing-plans-text.sh`: pin the new lines.
 - Each changed line passes `scripts/ste-changed.py`.

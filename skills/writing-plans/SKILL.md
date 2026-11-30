@@ -74,7 +74,7 @@ conventional commits, the id is the scope (`feat(K3.4): …`). Else it is a
 
 ## Scope Check
 
-A spec with a `## Phases` section is planned 1 phase at a time. If `chaining-plans` gave you a phase id, plan that phase only, and plan all of it: a phase is never cut for size. If you have no phase id, stop, and invoke `superpowers-extended-cc:chaining-plans` (`create`). If a spec with no Phases section is too big for 1 plan, ask your human partner: the cut is theirs. Never cut it yourself.
+A spec with a `## Phases` section is planned 1 phase at a time. If `chaining-plans` gave you a phase id, plan that phase only, and plan all of it: a phase is never cut for size. If you have no phase id, stop, and invoke `superpowers-extended-cc:chaining-plans` (`create`). A spec with no Phases section is 1 plan: plan all of it. Never cut a spec or a phase for size.
 
 ## File Structure
 
@@ -386,8 +386,6 @@ Without the axes, "looks good, keep going" closes are legal; with axes, the coor
 **Tag liberally when a real gate signal is present.** The three shades of gate (strict user gate / strict agent gate / gray in-between) all get the same tag — if the trigger rule above matches, err on the side of tagging. But do not read a gate into normal verbs: "validate", "check", "verify" on their own describe routine work, not user-thrown gates. Over-tagging on real signals is harmless (extra metadata). Over-tagging on bare verbs produces the banner flood that makes every task look high-ceremony and drowns the real gates.
 
 **Do NOT ask the user questions during write-plan.** The opinionated default is "tag it and move on". Users who wanted questions said "brainstorm". If the user's brief is vague about a gate's HOW, the flag `requiresUserSpecification: true` routes the question to execute time where `/specify-gate` handles it in 3-5 short multiple-choice prompts.
-
-The one exception is the Scope Check question for a spec with no Phases section.
 
 See `skills/shared/task-format-reference.md` → "User-Thrown Gates" for the full metadata schema with all six gate-related keys (`userGate`, `tags`, `requiresUserSpecification`, `gateScope`, `failurePolicy`, `subagentBrief`), and `docs/user-gate-flow.md` for the end-to-end flow.
 
