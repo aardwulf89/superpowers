@@ -74,7 +74,7 @@ conventional commits, the id is the scope (`feat(K3.4): …`). Else it is a
 
 ## Scope Check
 
-If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+A spec with a `## Phases` section is planned 1 phase at a time. If `chaining-plans` gave you a phase id, plan that phase only. Else stop, and invoke `superpowers-extended-cc:chaining-plans`. If a spec with no Phases section is too big for 1 plan, ask your human partner: the cut is theirs. Never cut it yourself.
 
 ## File Structure
 
