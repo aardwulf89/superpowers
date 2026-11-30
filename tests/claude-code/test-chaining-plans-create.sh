@@ -2,9 +2,10 @@
 # Integration Test: chaining-plans Create (mechanical, spec M)
 #
 # Run 1 gives a fresh session an approved spec with a three-phase Phases
-# section and asks it to create an effort. Create asks nothing: it writes the
-# record from the section, seeds A3's deferred question, applies the
-# **Carried:** line to effort Z's record, and commits once.
+# section and asks it to create an effort. Create asks nothing about the
+# phases: it writes the record from the section, seeds A3's deferred
+# question, applies the **Carried:** line to effort Z's record, and commits
+# once.
 #
 # Run 2 gives a fresh session the same spec without its Phases section.
 # Create writes nothing and hands the spec back to brainstorming.

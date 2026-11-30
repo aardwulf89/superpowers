@@ -34,7 +34,8 @@ C=skills/chaining-plans
 CR=$C/references/create.md
 R=$C/references/resume.md
 
-# Create reads the approved section; it drafts nothing and asks nothing.
+# Create reads the approved section; it drafts nothing and asks nothing about
+# the phases.
 has $CR '"Read the phases (K)"'
 has $CR '## 1. Read the phases'
 lacks $CR 'Run one sitting'
@@ -53,7 +54,9 @@ if ! grep -F -A3 -- 'no `## Phases` section' "$REPO_ROOT/$CR" | grep -qF -- 'sup
 fi
 has $CR 'Put each phase that a'
 has $CR 'names a later phase, write nothing'
-lacks $R 'A further split from the Scope Check'
+# A dir pattern misses `.superpowers` when the dir is absent; a path inside
+# it matches.
+has $CR 'git check-ignore -q .superpowers/x'
 lacks $R "The next effort's Create"
 
 # Resume plans each phase with no phase spec.
@@ -61,6 +64,8 @@ lacks $R '### Design'
 lacks $R '"Design (A3)"'
 has $R '"Plan (A3)"'
 has $R '## Design'
+has $R 'The section holds:'
+has $R 'its Phases entry and the **Across phases** line'
 has $R '"Decided:"'
 checks=$((checks + 1))
 n=$({ grep -F -- '"Answers:"' "$REPO_ROOT/$R" || true; } | wc -l)
@@ -71,6 +76,8 @@ fi
 
 lacks $C/references/close.md 'intent only'
 lacks $C/references/close.md 'Design stage'
+# A deferred decision is intent that waits on an earlier phase.
+lacks $C/SKILL.md 'Intent does not depend'
 for f in $C/references/record.md $C/SKILL.md; do
   lacks "$f" 'Design stage'
   lacks "$f" 'intent sitting'

@@ -410,7 +410,7 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   A line of either `learned` overrides a stale Proposed line.
 - **The plan has a `## Design` section,** the phase's technical design. It
   comes after the plan's header, before its first task. Tell
-  `writing-plans` this in the same message. It holds:
+  `writing-plans` this in the same message. The section holds:
   - the interim default of each open partner item that bears on the
     phase, with the item's phase and text. Do not log a default:
     following a default is not a ruling.
@@ -436,8 +436,8 @@ rulings go in `<phase id>.build.json` instead (Build, below).
 - **The plan covers this phase only.** If `spec` links the umbrella, or
   a design that other phases share (the parts of a split), tell
   `writing-plans` in the same message which phase it plans. Give this
-  phase's id and its Phases entry, word for word. Say that the other
-  phases get plans of their own.
+  phase's id, its Phases entry and the **Across phases** line, word for
+  word. Say that the other phases get plans of their own.
 
 ### Build
 

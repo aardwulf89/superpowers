@@ -16,9 +16,10 @@ An effort has 2 kinds of design decisions. You make them at different times.
 
 **Your human partner decides intent up front, for every phase, in the
 brainstorm.** Intent is what each phase is for, its limits, their
-preferences, and the rules that cut across phases. Intent does not depend
-on what earlier phases find. Their attention is the scarce resource: 1
-sitting, then a long unattended run.
+preferences, and the rules that cut across phases. If a decision needs
+what an earlier phase finds, they can defer it to an Intent round after
+that phase. Their attention is the scarce resource: 1 sitting, then a long
+unattended run.
 
 **You alone do the technical design, just in time.** When its session starts, write a
 phase's design in its plan. Use what earlier phases learned and what the brainstorm

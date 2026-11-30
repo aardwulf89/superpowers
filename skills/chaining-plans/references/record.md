@@ -363,8 +363,8 @@ from the Plan stage of Resume:
     absorbed.
   - It joins their `depends_on`, `waits_on` and `partner_questions`,
     without its own id.
-  - Its `spec` is the umbrella, and its `plan` is null. Its Plan stage plans the whole from
-    the umbrella, in 1 plan.
+  - Its `spec` is the umbrella, and its `plan` is null. Its Plan stage
+    plans the whole from the umbrella, in 1 plan.
   - Its `closing` is null if all of theirs are null. Else it joins their
     `rulings` and `unfinished`, with `learned` and `replan` null. In this
     order: append each absorbed phase's `rulings` and `unfinished` to the

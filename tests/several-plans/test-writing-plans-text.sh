@@ -37,6 +37,8 @@ has $W 'If `chaining-plans` gave you a phase id, plan that phase only.'
 has $W 'Never cut it yourself.'
 has $W 'If that phase is too big for 1 plan, ask your human partner: the cut is theirs.'
 has $W 'chaining-plans` (`create`)'
+has $W 'If you have no phase id, stop, and invoke'
+lacks $W 'Else stop'
 
 if ((failures)); then
   echo "FAIL: $failures of $checks writing-plans text checks" >&2

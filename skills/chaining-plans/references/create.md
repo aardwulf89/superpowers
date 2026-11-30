@@ -1,9 +1,9 @@
 # Create: write the effort down
 
 Your human partner approved a spec with a `## Phases` section. The
-brainstorm settled every phase with them. Create asks nothing about the phases: it writes
-the effort from that section and hands over. After it, each phase runs in
-its own session without them, up to its merge menu.
+brainstorm settled every phase with them. Create asks nothing about the
+phases: it writes the effort from that section and hands over. After it,
+each phase runs in its own session without them, up to its merge menu.
 
 The section's format is in `../brainstorming/references/several-plans.md`,
 relative to this skill's base directory.
@@ -59,9 +59,11 @@ Do all of this in the main checkout, on `base`.
      partner to keep or delete. Its phase keeps the plan's number either
      way. If the plan is deleted, never give that number to anything else.
 3. **Check that `.superpowers/` is ignored.** Run
-   `git check-ignore -q .superpowers`. If it is not ignored, add
-   `.superpowers/` to `.gitignore`: an untracked file there stops the
-   next Resume, which needs a clean tree.
+   `git check-ignore -q .superpowers/x`. Check a path inside it: if the
+   directory does not exist, a `.superpowers/` pattern does not match
+   `.superpowers`. If it is not ignored, add `.superpowers/` to
+   `.gitignore`: an untracked file there stops the next Resume, which
+   needs a clean tree.
 4. **Write the record** with `record.py new-record`
    (`references/record.md` § Commands):
    - Write the whole record as JSON to a value file.
