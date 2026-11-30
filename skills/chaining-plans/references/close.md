@@ -278,7 +278,7 @@ it goes:
   be reversed, usually the status quo. Never choose among the options: a
   default picked by preference settles the item.
 - **An item is blocking if no such default exists:** a phase that is not
-  done cannot be designed until your human partner answers the item.
+  done cannot be planned until your human partner answers the item.
   Only a blocking item goes to `partner_questions`, as below.
 - **A non-blocking item is a partner-item line in this phase's
   `unfinished`,** with its default. If the item is a change that this

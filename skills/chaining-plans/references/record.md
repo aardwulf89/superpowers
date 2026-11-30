@@ -59,16 +59,18 @@ read them from git (Phase states).
 - `phases`: **the array order is the order of work.**
 - `id`, `title`: the phase's name.
 - `status` holds only what nothing else can show:
-  - `known`: ready to design;
-  - `waiting`: on its `waits_on`;
-  - `needs-partner`: has intent questions in `partner_questions`;
+  - `known`: ready to plan.
+  - `waiting`: on its `waits_on`.
+  - `needs-partner`: has intent questions in `partner_questions`.
   - `dropped`.
 - `depends_on`: ids of phases whose code this phase builds on (build order).
 - `waits_on`: each entry names a question and the phase (`from`) whose plan
   must answer it (knowledge order).
 - `partner_questions`: intent questions for your human partner.
-- `spec`, `plan`: links, as repo-relative paths. Each is set when the work
-  creates the file it links.
+- `spec`, `plan`: links, as repo-relative paths. Create sets `spec` to the
+  umbrella, or to a linked plan's Spec path. In an older effort, `spec` can
+  be null or a design file of the phase's own. Create sets `plan` for a
+  linked plan, else the Plan stage sets it.
 - `closing`: null until the phase's first stage ends, then:
 
 ```json
