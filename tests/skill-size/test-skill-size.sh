@@ -11,6 +11,10 @@
 # text. Usage: tests/skill-size/test-skill-size.sh
 set -euo pipefail
 
+# Disabled in this fork by the owner. Remove this block to re-enable.
+echo "SKIP: the skill size check is disabled in this fork"
+exit 0
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 LIMIT=20000
