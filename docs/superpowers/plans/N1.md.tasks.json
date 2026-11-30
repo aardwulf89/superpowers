@@ -4,9 +4,9 @@
     {
       "id": 0,
       "subject": "N1.1: The Scope Check plans the whole phase",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Drop the phase cut from the Scope Check and add the question exception.\n\n**Files:**\n- Modify: `skills/writing-plans/SKILL.md` (\u00a7 Scope Check; the \"Do NOT ask the user questions during write-plan\" paragraph)\n- Test: `tests/several-plans/test-writing-plans-text.sh`\n\n**Acceptance Criteria:**\n- [ ] The Scope Check holds no \"If that phase is too big for 1 plan\" sentence, and holds \"plan that phase only, and plan all of it: a phase is never cut for size.\"\n- [ ] The \"Do NOT ask\" paragraph names the Scope Check's question for a spec with no Phases section as its one exception.\n- [ ] `bash tests/several-plans/test-writing-plans-text.sh` passes.\n- [ ] `python3 scripts/ste-changed.py` prints `PASS: no STE alerts on changed lines`.\n\n**Verify:** `bash tests/several-plans/test-writing-plans-text.sh` \u2192 `PASS: all \u2026 writing-plans text checks`; `python3 scripts/ste-changed.py` \u2192 `PASS: no STE alerts on changed lines`\n\n```json:metadata\n{\"files\": [\"skills/writing-plans/SKILL.md\", \"tests/several-plans/test-writing-plans-text.sh\"], \"verifyCommand\": \"bash tests/several-plans/test-writing-plans-text.sh && python3 scripts/ste-changed.py\", \"acceptanceCriteria\": [\"Scope Check lacks 'If that phase is too big for 1 plan' and has 'plan that phase only, and plan all of it: a phase is never cut for size.'\", \"the Do NOT ask paragraph has 'The one exception is the Scope Check question for a spec with no Phases section.'\", \"test-writing-plans-text.sh passes\", \"ste-changed.py prints PASS: no STE alerts on changed lines\"], \"modelTier\": \"mechanical\"}\n```"
     }
   ],
-  "lastUpdated": "2026-11-30T17:54:23.946696+00:00"
+  "lastUpdated": "2026-11-30T17:55:26.777865+00:00"
 }
