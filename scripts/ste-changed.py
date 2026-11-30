@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Report vale STE alerts only on lines a branch changed in skills/**/*.md.
+
+Usage: python3 scripts/ste-changed.py [--base <ref>] [--config <vale.ini>]
+
+--base defaults to `git merge-base HEAD main`. Uncommitted edits count, since
+the diff compares the base with the working tree. Untracked skills files count
+on every line. Prints one `path:line:col:Check:Message` line per alert on a
+changed line and exits 1; otherwise prints a PASS line and exits 0.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", REPO, *args],
+                          capture_output=True, text=True, check=True).stdout
+
+
+def changed_lines(rel):
+    """Map a changed skills file to its set of changed line numbers."""
+    absolute = os.path.join(REPO, rel)
+    if not os.path.exists(absolute):
+        return set()
+    if rel in untracked:
+        with open(absolute, encoding="utf-8") as fh:
+            return set(range(1, len(fh.read().splitlines()) + 1))
+    diff = git("diff", "-U0", base, "--", rel)
+    lines = set()
+    for m in HUNK.finditer(diff):
+        start = int(m.group(1))
+        count = int(m.group(2) or 1)
+        lines.update(range(start, start + count))
+    return lines
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--base")
+parser.add_argument("--config",
+                    default=os.path.expanduser("~/Projects/lairage/.vale.ini"))
+args = parser.parse_args()
+
+base = args.base or git("merge-base", "HEAD", "main").strip()
+
+tracked = git("diff", "--name-only", base, "--", "skills").split()
+untracked = set(git("ls-files", "--others", "--exclude-standard",
+                    "--", "skills").split())
+files = sorted(f for f in set(tracked) | untracked if f.endswith(".md"))
+
+reported = []
+if files:
+    absolute = [os.path.join(REPO, f) for f in files if os.path.exists(os.path.join(REPO, f))]
+    proc = subprocess.run(["vale", "--config", args.config, "--output", "JSON", *absolute],
+                          capture_output=True, text=True)
+    if proc.stdout.strip():
+        data = json.loads(proc.stdout)
+    else:
+        if proc.returncode:
+            sys.stderr.write(proc.stderr)
+            sys.exit(2)
+        data = {}
+    for path, alerts in data.items():
+        rel = os.path.relpath(os.path.realpath(path), os.path.realpath(REPO))
+        changed = changed_lines(rel)
+        for alert in alerts:
+            if alert["Line"] in changed:
+                col = alert["Span"][0]
+                reported.append(f"{rel}:{alert['Line']}:{col}:{alert['Check']}:{alert['Message']}")
+
+for line in reported:
+    print(line)
+if reported:
+    sys.exit(1)
+print("PASS: no STE alerts on changed lines")
