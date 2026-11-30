@@ -34,10 +34,10 @@ R=skills/chaining-plans/references/resume.md
 # Step tasks, name first.
 has $R '"Missed close (A2)"'
 has $R '"Missed git ops (A2)"'
-has $R '"Design (A3)"'
+has $R '"Plan (A3)"'
 has $R '"Build (K3)" → "Build (K3a)"'
 lacks $R '"A2: Missed close"'
-lacks $R '"A3: Design"'
+lacks $R '"A3: Plan"'
 lacks $R '"K3: Build"'
 
 # The record stores no branch, and lives in git.

@@ -34,7 +34,7 @@ CI=skills/finishing-a-development-branch/references/closing-issues.md
 
 has skills/brainstorming/SKILL.md '**Issues:**'
 has skills/brainstorming/SKILL.md 'gh repo view --json nameWithOwner'
-has skills/chaining-plans/references/create.md '- **Issues:**'
+has skills/brainstorming/references/several-plans.md '- **Issues:**'
 has $F 'references/closing-issues.md'
 has $CI 'gh issue close <n> --comment'
 has $CI 'gh issue comment <n>'

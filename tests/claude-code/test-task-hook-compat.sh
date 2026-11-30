@@ -57,26 +57,28 @@ print(json.dumps({"tool_name": "TaskCreate",
 # --- the step titles the skills prescribe, read from the skill text ---
 C="$REPO_ROOT/skills/chaining-plans"
 STEP_TITLES=()
-for step in 'Draft the phases' 'Find the open intent questions' 'Run one sitting' 'Write it down' 'Hand over'; do
+for step in 'Read the phases' 'Write it down' 'Hand over'; do
     STEP_TITLES+=("$step (K)")
 done
 STEP_TITLES+=("Missed close (A2)" "Missed git ops (A2)")
-for stage in 'Intent round' 'Design' 'Plan' 'Build' 'Finish' 'Close'; do
+for stage in 'Intent round' 'Plan' 'Build' 'Finish' 'Close'; do
     STEP_TITLES+=("$stage (A3)")
 done
 STEP_TITLES+=("Build (K3a)" "Build (AA12a1)" "Missed close (K10)")
 
 echo ""
 echo "Test 1: every prescribed step title appears in the skill text"
-for t in 'Draft the phases (K)' 'Find the open intent questions (K)' 'Run one sitting (K)' 'Write it down (K)' 'Hand over (K)'; do
+for t in 'Read the phases (K)' 'Write it down (K)' 'Hand over (K)'; do
     if grep -qF "\"$t\"" "$C/references/create.md"; then echo "  [PASS] create.md names \"$t\""
     else echo "  [FAIL] create.md does not name \"$t\""; FAILED=$((FAILED + 1)); fi
 done
-for t in 'Missed close (A2)' 'Missed git ops (A2)' 'Design (A3)'; do
+for t in 'Missed close (A2)' 'Missed git ops (A2)' 'Plan (A3)'; do
     if grep -qF "\"$t\"" "$C/references/resume.md"; then echo "  [PASS] resume.md names \"$t\""
     else echo "  [FAIL] resume.md does not name \"$t\""; FAILED=$((FAILED + 1)); fi
 done
-for stage in 'Intent round' 'Design' 'Plan' 'Build' 'Finish' 'Close'; do
+if grep -qE "^\| Design( \(|  *\|)" "$C/references/resume.md"; then echo "  [FAIL] resume.md's stage table still has Design"; FAILED=$((FAILED + 1))
+else echo "  [PASS] resume.md's stage table has no Design"; fi
+for stage in 'Intent round' 'Plan' 'Build' 'Finish' 'Close'; do
     if grep -qE "^\| $stage( \(|  *\|)" "$C/references/resume.md"; then echo "  [PASS] resume.md's stage table has $stage"
     else echo "  [FAIL] resume.md's stage table lacks $stage"; FAILED=$((FAILED + 1)); fi
 done
@@ -89,7 +91,7 @@ for t in "${STEP_TITLES[@]}"; do
     assert "commit hook allows '$t'" 0 "$(taskcreate "$COMMIT" "$t" "$STEP_DESC")"
 done
 # Why the name comes first: spec D's id-first form reads as a plan task.
-assert "tier hook blocks spec D's id-first 'A3: Design'" 2 "$(taskcreate "$TIER" "A3: Design" "$STEP_DESC")"
+assert "tier hook blocks spec D's id-first 'A3: Plan'" 2 "$(taskcreate "$TIER" "A3: Plan" "$STEP_DESC")"
 
 echo ""
 echo "Test 3: work tasks with ids are judged like pcvelz's Task N: tasks"
@@ -141,10 +143,10 @@ chain_ok() {
 
 echo ""
 echo "Test 4: our blocker chains complete in order under the blocker hook"
-chain_ok "Create's steps" $'Draft the phases (K)\nFind the open intent questions (K)\nRun one sitting (K)\nWrite it down (K)\nHand over (K)' \
-    "2:1 3:2 4:3 5:4" "1 2 3 4 5"
-chain_ok "a missed close, then the stages" $'Missed close (A2)\nMissed git ops (A2)\nDesign (A3)\nPlan (A3)\nBuild (A3)\nFinish (A3)\nClose (A3)' \
-    "2:1 3:1 3:2 4:3 5:4 6:5 7:6" "1 2 3 4 5 6 7"
+chain_ok "Create's steps" $'Read the phases (K)\nWrite it down (K)\nHand over (K)' \
+    "2:1 3:2" "1 2 3"
+chain_ok "a missed close, then the stages" $'Missed close (A2)\nMissed git ops (A2)\nPlan (A3)\nBuild (A3)\nFinish (A3)\nClose (A3)' \
+    "2:1 3:1 3:2 4:3 5:4 6:5" "1 2 3 4 5 6"
 # A split during the build: K3.4 (id 1) splits into K3.4a (3) and K3.4b (4);
 # K3.5 (2) waits on K3.4. The parts take the parent's blockers (none here),
 # the parent gets every part, and is completed with the last part.

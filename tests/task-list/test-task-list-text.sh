@@ -72,7 +72,7 @@ done
 C=skills/chaining-plans
 has $C/SKILL.md '`<name> (<id>)`'
 has $C/SKILL.md 'never a `json:metadata` block'
-for step in 'Draft the phases' 'Find the open intent questions' 'Run one sitting' 'Write it down' 'Hand over'; do
+for step in 'Read the phases' 'Write it down' 'Hand over'; do
   has $C/references/create.md "\"$step (K)\""
   lacks $C/references/create.md "\"K: $step\""
 done

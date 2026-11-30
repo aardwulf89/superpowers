@@ -11,8 +11,8 @@ and never rewrite the whole file from memory. Git holds its history.
 
 **Make every write in the main checkout, on `base`, and commit it.**
 - Almost every write comes with a docs commit that the chain makes anyway:
-  Create's Phases section, the answers of an Intent round, a design, a plan,
-  a close, the answers of an end round. Put the record in that commit.
+  Create's commit, the answers of an Intent round, a plan, a close, the
+  answers of an end round. Put the record in that commit.
 - If a write has no docs commit of its own (a ruling logged as a stage
   ends), commit it alone at once, as `docs(<id>): record`. Then the tree
   stays clean for the next Resume.
@@ -82,8 +82,8 @@ read them from git (Phase states).
 }
 ```
 
-  The Design and Plan stages write their `rulings` as they end, so the
-  close does not depend on context that survives compaction. The Build
+  The Plan stage writes its `rulings` as it ends, so the close does not
+  depend on context that survives compaction. The Build
   stage's rulings and its unfinished lines arrive from `<phase id>.build.json` at the close.
   `learned` and `replan` stay null until the close. If `replan` is set
   (even to `[]`), the phase is closed.
@@ -345,8 +345,9 @@ from the Plan stage of Resume:
   - The first part takes the split phase's `spec` and `closing`.
     `set-phases` checks that the `closing` passes whole to one part.
   - Every other part is a new phase with all nine keys, the split phase's
-    `spec` and a null `closing`. The split phase's design, or the umbrella,
-    covers every part, and each part's plan says which part it builds.
+    `spec` and a null `closing`. That `spec`, the umbrella or an older
+    effort's design file, covers every part. Each part's plan says which
+    part it builds.
   - Every part, the first included, has a null `plan`: a plan for the whole
     phase is not a plan for a part.
   - Each part gets the `depends_on`, `waits_on` and `partner_questions`
@@ -360,8 +361,8 @@ from the Plan stage of Resume:
     absorbed.
   - It joins their `depends_on`, `waits_on` and `partner_questions`,
     without its own id.
-  - Its `spec` and `plan` are null, so its Design stage writes 1 design for
-    the whole.
+  - Its `spec` and `plan` are null. Its Plan stage plans the whole from
+    the umbrella, in 1 plan.
   - Its `closing` is null if all of theirs are null. Else it joins their
     `rulings` and `unfinished`, with `learned` and `replan` null. In this
     order: append each absorbed phase's `rulings` and `unfinished` to the
@@ -372,8 +373,9 @@ from the Plan stage of Resume:
     Edit it there, as "Write each such pointer before the `set-phases`"
     says.
   - Merges happen only in a close. Name any design file that the merged
-    phases had, in a line of the closing phase's `learned` that names the
-    merged phase. Write that line at once with `record.py set-closing-key`:
+    phases had (an older effort), in a line of the closing phase's
+    `learned` that names the merged phase. Its Plan stage reads that line.
+    Write that line at once with `record.py set-closing-key`:
     the closing phase's id, key `learned`, mode `append`, as `close.md`
     step 2 does for a design change.
 - **The `status` of every part of a split, the first included, and of a

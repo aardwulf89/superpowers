@@ -212,7 +212,7 @@ line exactly from the `get` output. Do not touch partner items here. They live i
 partner changes them.
 
 Revise the effort's `learned` by the same rules, except that no line is
-used up: every later Design reads it. Read it with
+used up: every later Plan stage reads it. Read it with
 `record.py get-effort REC learned`. Write the changes with
 `record.py set-effort-key REC learned edit`.
 
@@ -231,16 +231,15 @@ apply the **intent test**. Does the change alter one of these?
 
 - **Answered `waits_on`:** if every `waits_on` of a `waiting` phase is
   answered (each `from` is this phase or a closed one), `set` its
-  `status` to `known`. Leave its `waits_on` in place, because its Design
+  `status` to `known`. Leave its `waits_on` in place, because its Plan
   stage reads the answers through them.
 - **A new order, a split, a merge, or a drop that keeps the outcome:**
   follow the rules under `set-phases` in `references/record.md`. Then
   commit the umbrella's Phases section to match, on `base`. Split parts
   get their own entries (`### K2a: …`). In a close, this phase counts as
   closed for the `status` of a new phase.
-- **The technical design of a phase:** the umbrella holds intent only.
-  Never put a technical change into it. Put the change in the first
-  place that applies:
+- **The technical design of a phase:** never put a technical change into
+  the umbrella. Put the change in the first place that applies:
   1. If the phase has a `plan`, put the change in its plan file, and in
      its own design file if it has one. Commit on `base`. The plan's task
      ids are already issued: add or split a task as the Ids section of
@@ -249,10 +248,9 @@ apply the **intent test**. Does the change alter one of these?
      in that file. Commit on `base`.
   3. Else (`spec` null, or the umbrella), the phase has no file of its
      own. Add the change to this phase's `learned`, as a line that names
-     that phase. Its Design stage reads `learned`. If its `spec` is the
-     umbrella, `set` it to null so that its Design stage runs. Write the
-     line now with `record.py set-closing-key`, key `learned`, mode
-     `append`, so that the `replan` write keeps it.
+     that phase. Its Plan stage reads `learned`. Write the line now with
+     `record.py set-closing-key`, key `learned`, mode `append`, so that
+     the `replan` write keeps it.
 - **Each unfinished work line that is not a partner item** (the lines
   that step 1 left as they were) ends in one of 2 ways. The phase must
   fit: the purpose and limits in its Phases entry contain the work.

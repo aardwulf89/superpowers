@@ -10,6 +10,9 @@ Write the record only in the main checkout, on `base`. Commit every write
 before the next stage starts: with the docs commit it belongs to, or
 alone as `docs(<id>): record`.
 
+A phase's entry in the Phases section holds your human partner's answers.
+Write them in its "Decided:" line, or in "Answers:" in an older entry.
+
 ## 1. Find the record
 
 - **An effort id was given** (as the argument, or in the request): the
@@ -169,7 +172,7 @@ Your human partner can answer at any time: in the request, or between
 stages. Fold in each such answer at once, before the pick or the next
 stage:
 
-- **Write it** into the "Answers:" line of the raising phase's entry in
+- **Write it** into the "Decided:" line of the raising phase's entry in
   the Phases section. For a question, that is the phase that asks it.
   Commit it on `base`, in the main checkout.
 - **A partner item answered this way** gets `[settled: <raising phase id>]`
@@ -194,10 +197,9 @@ Run `record.py pick`. It prints 1 of these:
   - `waiting`: a close was meant to resolve it, so the record is
     inconsistent. Say so with that word. Report the phase, its
     `waits_on`, and the close that was meant to answer them. Stop. Do
-    not design it.
+    not plan it.
   - `needs-partner`: start at the Intent round.
-  - `known`: start at the first stage whose link (`spec`, `plan`) is
-    null. If both links are set, start at Build.
+  - `known`: if `plan` is null, start at Plan. Else start at Build.
 
 ## 5. The end of the effort
 
@@ -251,7 +253,7 @@ closes it.
 
 ### The answers
 
-- **Settle:** fold the answer into the "Answers:" line of the raising
+- **Settle:** fold the answer into the "Decided:" line of the raising
   phase's entry in the Phases section. Commit it on `base`, in the main
   checkout (`docs(<phase id>): answer a partner item`). The line's
   suffix is `[settled: <raising phase id>]`.
@@ -265,7 +267,7 @@ closes it.
   3. Run `record.py set-closing-key REC <phase id> unfinished edit
      --value-file <path>`.
 - **An answer that calls for work** is a settle: fold it into the
-  raising phase's "Answers:" line at once, as above. Only once the work
+  raising phase's "Decided:" line at once, as above. Only once the work
   is placed, give the item's line `[settled: <raising phase id>]`.
   Then size the work. Only the end round has this path: the close and
   the Intent round do not. The size test: the work touches
@@ -334,21 +336,20 @@ If your human partner answers between stages, fold in the answer as
 
 Before you start the first stage, make 1 step task with `TaskCreate` for
 each stage that this session runs, as `SKILL.md` § Tasks says. Title it
-`<stage> (<phase id>)` ("Design (A3)"). Do not make 1 task for 2 or more
-stages ("A3 Design → Plan → Build → Finish → Close").
+`<stage> (<phase id>)` ("Plan (A3)"). Do not make 1 task for 2 or more
+stages ("A3 Plan → Build → Finish → Close").
 
 Do not make a task for a stage that does not run:
 - The Intent round, if `status` is not `needs-partner`.
-- Design, if `spec` is not null.
 - Plan, if `plan` is not null.
 
-If Design starts an Intent round, make the task for that round when the
+If Plan starts an Intent round, make the task for that round when the
 round starts.
 
 - Set each task's `activeForm` ("Building A3").
 - Block each task by the stage task before it, with `TaskUpdate`
   (`addBlockedBy`). Block the first task by every task of step 3. An
-  Intent round that Design starts has no blocker.
+  Intent round that Plan starts has no blocker.
 - Set a task in_progress when its stage starts. Mark it completed only
   when its "Done when" holds. A task stays in_progress while its stage
   waits on your human partner or is stopped.
@@ -356,14 +357,13 @@ round starts.
 | Stage | What it does | Done when |
 |---|---|---|
 | Intent round (only if `needs-partner`) | Ask your human partner the `partner_questions` in 1 round, and end your turn. Fold their answers into the phase's entry in the Phases section, and commit. Then `set` `partner_questions` to `[]` and `status` to `known`. Then settle the partner items that the questions came from (below) | The answers are committed |
-| Design (only if no `spec`) | Write the phase's technical design inside its intent. Use the interim default of each open partner item that bears on it. A fresh reviewer reads the design with the builder-check prompt. Settle its technical questions yourself, and log them as rulings. For its intent questions, stop and ask your human partner | The design file is committed and linked |
 | Plan (only if no `plan`) | Invoke `superpowers-extended-cc:writing-plans`, with the standing approval line from `SKILL.md`. The standing approval answers its handoff: Subagent-Driven (this session). Log that as a ruling | The plan and its tasks file are committed on `base` and linked |
 | Build | Invoke `superpowers-extended-cc:subagent-driven-development`. It runs unchanged, with its own 4 stop conditions | The executor's final message holds "Rulings I made" and "Unfinished", and `<phase id>.build.json`, which holds both, is committed on the phase branch before finishing starts |
 | Finish | Invoke `finishing-a-development-branch`. Your human partner answers its menu | The menu was shown as `finishing` words it, and answered |
 | Close | Invoke `chaining-plans` again, to close | `closing.replan` is written and the report given, or, after a discard, the discard reported |
 
-**Log rulings as the Design and Plan stages end.** In the main checkout,
-run `record.py set-closing-key REC <phase id> rulings append`, with the
+**Log rulings as the Plan stage ends.** In the main checkout, run
+`record.py set-closing-key REC <phase id> rulings append`, with the
 stage's rulings as a JSON list of strings in a value file. Commit the
 record with the stage's docs commit, or alone as
 `docs(<phase id>): record` (`references/record.md`). The Build stage's
@@ -375,7 +375,7 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   item's line is in the raising phase's `unfinished`, and holds
   `→ partner_questions of <this phase's id>`. After the answers are
   committed, add `[settled: <this phase's id>]` at the very end of that
-  line. That id names the phase whose "Answers:" line now holds the
+  line. That id names the phase whose "Decided:" line now holds the
   answer. To write it:
   1. Read `record.py get REC <raising phase id> closing.unfinished`.
   2. Write the line and the same line with the suffix as 1 `[old, new]`
@@ -390,10 +390,12 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   (`set-closing-key … rulings append`). Write no `replan`: that write
   belongs to the close.
 
-### Design
+### Plan
 
-- **No brainstorm.** The umbrella's approval and the intent sitting
-  replace it.
+- **No brainstorm.** The approved spec replaces it.
+- **The spec:** if `spec` is null (an older effort), `set` it to the
+  umbrella. A phase whose `spec` is its own design file plans from that
+  file too.
 - **Inputs:**
   - the whole umbrella;
   - the effort's `learned` (`record.py get-effort REC learned`);
@@ -402,11 +404,15 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   - the open partner items of every phase, a dropped one included
     (step 5, "Read the items", says which items are open);
   - the code on `base`.
-- **Copy the phase's Phases entry** into the design word for word, with
-  the section's "Across phases" line.
-- **If an open partner item bears on the phase,** write its interim
-  default in the design. Cite the item's phase and text. Do not log the
-  default: following a default is not a ruling.
+
+  A line of either `learned` overrides a stale Proposed line.
+- **The plan opens with `## Design`,** the phase's technical design. Tell
+  `writing-plans` this in the same message. It holds:
+  - the interim default of each open partner item that bears on the
+    phase, with the item's phase and text. Do not log a default:
+    following a default is not a ruling.
+  - each departure from a Proposed line, with its reason. Log each
+    departure as a ruling.
 - **If you find that an item changes the phase's intent:**
   1. Add the item to this phase's `partner_questions`. Read the list with
      `record.py get REC <phase id> partner_questions`, then `set` it with
@@ -416,17 +422,6 @@ rulings go in `<phase id>.build.json` instead (Build, below).
      `→ partner_questions of <phase id>`. Write the line as the Intent
      round above does.
   4. Run the Intent round. It asks the item, and ends your turn.
-- **Where it goes:** `docs/superpowers/specs/<phase id>.md`, with first
-  line `# <phase id>: <title>`. If the umbrella already covers the phase
-  in enough detail, write no design: `spec` links the umbrella.
-- **The reviewer prompt** is `../brainstorming/builder-check-prompt.md`,
-  relative to this skill's base directory (the installed plugin, not the
-  project).
-- **Commit the design on `base`,** in the main checkout, with the phase
-  id in the subject (`docs(K3): design`). Then `set` `spec`.
-
-### Plan
-
 - **The plan id is this phase's id.** Tell `writing-plans` this in the
   same message. Then the plan is `docs/superpowers/plans/<phase id>.md`
   and its tasks are `<phase id>.1`, `<phase id>.2`, ….
