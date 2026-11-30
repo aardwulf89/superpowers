@@ -29,7 +29,7 @@ Before you start implementing, you must, in order:
    human partner pick one (see Lay out the approaches).
 2. Write the design doc, short or full (see Size the Work).
 3. Get their approval of that doc.
-4. Invoke the superpowers-extended-cc:writing-plans skill.
+4. Invoke the skill that the gate below names.
 
 If nothing is open when you write your first message and there's one
 sensible way, steps 1 to 3 happen in that message (see Your First
@@ -215,6 +215,7 @@ how big the work is in plain words. They can override it.
 |------|----------------|
 | A small change | a short one: what you already covered together, written down |
 | A project | the full written design (below) |
+| Several plans | the full written design, after you read references/several-plans.md |
 
 Short or full, the design doc has an **Approaches** part: the two or
 three ways you considered building it, what each trades off, which one
@@ -222,9 +223,6 @@ they picked, and why. They pick in the conversation, before you write
 the doc.
 
 If it grows mid-task, stop, say so, and step up a size.
-
-If this is really several independent projects, say so, agree on an
-order, and brainstorm them one at a time.
 
 ## The Written Design
 
@@ -292,7 +290,9 @@ stays labeled throwaway, and keeping what it produced is a new request
 that comes back through this gate.
 
 After the design doc is approved, the next step is the plan: invoke
-superpowers-extended-cc:writing-plans and no other skill.
+superpowers-extended-cc:writing-plans and no other skill. For a spec with
+a `## Phases` section, invoke superpowers-extended-cc:chaining-plans
+(`create`) instead.
 </HARD-GATE>
 
 **You MUST NOT call `EnterPlanMode` or `ExitPlanMode` during this skill.** This skill operates in normal mode. Plan mode restricts Write/Edit tools and has no clean exit. Use the writing-plans skill for structured planning instead.
