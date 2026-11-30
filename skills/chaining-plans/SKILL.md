@@ -205,8 +205,8 @@ These thoughts mean STOP: you are leaving the rails.
 | "The close is just updating the JSON" | Invoke `chaining-plans` with `close <effort id> <phase id>`. |
 | "I remember what the reference file says" | Read it. It is the entry point. |
 | "I'll fix the record by hand" | Run `record.py set`, `record.py set-closing-key` or `record.py set-effort-key` (`references/record.md`). |
-| "This phase needs a brainstorm first" | The approved spec replaced it. Plan inside the phase's entry. |
+| "This phase needs a brainstorm first" | The approved spec replaced it. Plan from the phase's entry. |
 | "I should ask how to execute the plan" | The standing approval answers the handoff: Subagent-Driven (this session). Continue. |
-| "While they are here, I will design every phase" | Up front is your human partner's decisions. Technical design waits for the phase's session. |
+| "While they are here, I will design every phase" | Up front: their decisions and a proposed design. Design that waits on an earlier phase waits for its session. |
 | "This change is small, I'll rule on it" | If it changes what your human partner intended, it is theirs to answer. |
 | "I'll start the next phase in this session" | One plan per session. Hand over and stop. |

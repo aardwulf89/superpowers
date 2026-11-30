@@ -51,6 +51,10 @@ if ! grep -F -A3 -- 'no `## Phases` section' "$REPO_ROOT/$CR" | grep -qF -- 'sup
   echo "[FAIL] $CR has no line that invokes superpowers-extended-cc:brainstorming on a spec with no \`## Phases\` section" >&2
   failures=$((failures + 1))
 fi
+has $CR 'Put each phase that a'
+has $CR 'names a later phase, write nothing'
+lacks $R 'A further split from the Scope Check'
+lacks $R "The next effort's Create"
 
 # Resume plans each phase with no phase spec.
 lacks $R '### Design'

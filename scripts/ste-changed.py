@@ -49,9 +49,9 @@ args = parser.parse_args()
 
 base = args.base or git("merge-base", "HEAD", "main").strip()
 
-tracked = git("diff", "--name-only", base, "--", "skills").split()
-untracked = set(git("ls-files", "--others", "--exclude-standard",
-                    "--", "skills").split())
+tracked = [p for p in git("diff", "--name-only", "-z", base, "--", "skills").split("\0") if p]
+untracked = {p for p in git("ls-files", "-z", "--others", "--exclude-standard",
+                            "--", "skills").split("\0") if p}
 files = sorted(f for f in set(tracked) | untracked if f.endswith(".md"))
 
 reported = []

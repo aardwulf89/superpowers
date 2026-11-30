@@ -74,7 +74,7 @@ conventional commits, the id is the scope (`feat(K3.4): …`). Else it is a
 
 ## Scope Check
 
-A spec with a `## Phases` section is planned 1 phase at a time. If `chaining-plans` gave you a phase id, plan that phase only. Else stop, and invoke `superpowers-extended-cc:chaining-plans`. If a spec with no Phases section is too big for 1 plan, ask your human partner: the cut is theirs. Never cut it yourself.
+A spec with a `## Phases` section is planned 1 phase at a time. If `chaining-plans` gave you a phase id, plan that phase only. If that phase is too big for 1 plan, ask your human partner: the cut is theirs. Else stop, and invoke `superpowers-extended-cc:chaining-plans` (`create`). If a spec with no Phases section is too big for 1 plan, ask your human partner: the cut is theirs. Never cut it yourself.
 
 ## File Structure
 

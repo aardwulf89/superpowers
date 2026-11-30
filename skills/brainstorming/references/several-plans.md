@@ -15,8 +15,7 @@ write the doc. For each phase, give:
 - what it builds, and its limits
 - what it depends on: the phases whose code it builds on
 - what it waits on: each question that an earlier phase must answer
-  before this phase can be designed, and the phase that answers it. A
-  phase it waits on is also a phase it depends on.
+  before this phase can be designed, and the phase that answers it.
 
 A split for size is your human partner's call.
 
@@ -36,7 +35,10 @@ for, its limits, a preference, or a rule that cuts across phases.
 will find. Defer such a decision only explicitly, and only with your human
 partner's agreement in the conversation. Write it as
 `deferred: <question> (after <phase id>)`. "Its plan decides" is not a
-deferral.
+deferral. A deferral waits on an earlier phase. If no earlier phase's
+facts bear on a decision, ask it now. If your human partner hands it to
+the builder, write that in Decided (`<question>: the builder's call`).
+That is not a deferral.
 
 **Decided** holds their decisions, about intent or about a technique they
 chose. These bind. **Proposed** holds design that you worked out and they
@@ -51,7 +53,9 @@ Run `record.py carried` by its absolute path. The script is
 `../chaining-plans/scripts/record.py`, relative to this skill's base
 directory. Each entry is a partner item that an earlier effort carried
 past its end. Ask about each item in the conversation: adopt it into a
-phase, carry it again, or drop it. If it prints `[]`, skip this.
+phase, carry it again, or drop it. Write an adopted item into its
+phase's entry: its answer in Decided, or its work in Purpose or Limits.
+If it prints `[]`, skip this.
 
 If the main checkout is not on the default branch, ask which branch is
 `base`: the branch every phase merges into.
@@ -105,5 +109,5 @@ The document has a Phases section. Judge each phase on its own: with the results
 ## 6. After approval
 
 The gate invokes `superpowers-extended-cc:chaining-plans` (`create`). Do
-not invoke `writing-plans`. Create asks no questions, so the section must
-hold all it needs.
+not invoke `writing-plans`. Create asks nothing about the phases, so the
+section must hold all it needs.

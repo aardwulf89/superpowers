@@ -39,7 +39,7 @@ has $R/resume.md 'Effort <id> is closed out: every phase is done or dropped, and
 has $R/resume.md 'interim default'
 lacks $R/resume.md '## 5. Run the stages'
 
-has $R/create.md 'record.py carried'
+has skills/brainstorming/references/several-plans.md 'record.py carried'
 
 has $R/close.md 'Partner item: '
 has $R/close.md 'interim default'
@@ -65,7 +65,7 @@ has $R/record.md 'The effort is closed out, unless an item is'
 has $R/resume.md '### Answers given outside a round'
 lacks $R/resume.md '**Answers given outside any round,**'
 # `carried` reads only this repo's efforts directory.
-has $R/resume.md "The next effort's Create in this repo will show them to you."
+has $R/resume.md "The next brainstorm that needs several plans will show them to you."
 # The check before writing names both refs it reads.
 has $R/close.md '`<ref>` the record'"'"'s `base` once merged, else the phase branch'
 # The report line counts no blocking item.

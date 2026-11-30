@@ -35,7 +35,7 @@ R=skills/chaining-plans/references/resume.md
 has $R '"Missed close (A2)"'
 has $R '"Missed git ops (A2)"'
 has $R '"Plan (A3)"'
-has $R '"Build (K3)" → "Build (K3a)"'
+lacks $R 'A further split from the Scope Check'
 lacks $R '"A2: Missed close"'
 lacks $R '"A3: Plan"'
 lacks $R '"K3: Build"'

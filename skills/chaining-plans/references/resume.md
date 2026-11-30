@@ -309,7 +309,7 @@ item, write its lines in the singular: `1 item stays open`, `It is`,
   ```
   Effort <id> is finished, but NOT closed out: <n> items stay open, carried past this effort.
   They are in the effort's record, docs/superpowers/efforts/<id>.json, committed on <base>.
-  The next effort's Create in this repo will show them to you. Work done outside chaining-plans will not.
+  The next brainstorm that needs several plans will show them to you. Work done outside chaining-plans will not.
 
   Carried:
   1. [<phase id>] <the item, with its interim default>
@@ -371,6 +371,8 @@ rulings go in `<phase id>.build.json` instead (Build, below).
 
 ### Intent round
 
+- **An answer replaces the `deferred:` text** of its question in the
+  phase's Decided line.
 - **A question that came from a partner item settles that item.** The
   item's line is in the raising phase's `unfinished`, and holds
   `→ partner_questions of <this phase's id>`. After the answers are
@@ -406,7 +408,8 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   - the code on `base`.
 
   A line of either `learned` overrides a stale Proposed line.
-- **The plan opens with `## Design`,** the phase's technical design. Tell
+- **The plan has a `## Design` section,** the phase's technical design. It
+  comes after the plan's header, before its first task. Tell
   `writing-plans` this in the same message. It holds:
   - the interim default of each open partner item that bears on the
     phase, with the item's phase and text. Do not log a default:
@@ -435,18 +438,6 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   `writing-plans` in the same message which phase it plans. Give this
   phase's id and its Phases entry, word for word. Say that the other
   phases get plans of their own.
-- **A further split from the Scope Check of `writing-plans` is a re-plan
-  ruling,** with no change to intent:
-  1. Split the phase in the record by the rules under `set-phases` in
-     `references/record.md`. Commit the Phases section to match, on
-     `base`.
-  2. Continue the session as the first part. If K3 splits into `K3a` and
-     `K3b`, from here on `id` is `K3a`.
-  3. Retitle each stage task that is not completed, and its `activeForm`,
-     with `TaskUpdate` ("Build (K3)" → "Build (K3a)", "Building K3" →
-     "Building K3a").
-  4. Log the ruling.
-  5. Plan the first part, with `K3a` as its plan id.
 
 ### Build
 

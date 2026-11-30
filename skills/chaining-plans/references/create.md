@@ -1,7 +1,7 @@
 # Create: write the effort down
 
 Your human partner approved a spec with a `## Phases` section. The
-brainstorm settled every phase with them. Create asks nothing: it writes
+brainstorm settled every phase with them. Create asks nothing about the phases: it writes
 the effort from that section and hands over. After it, each phase runs in
 its own session without them, up to its merge menu.
 
@@ -24,7 +24,8 @@ belong to the skills that made them, and they end with this session.
 - **Find the umbrella spec.** It is the `<spec path>` argument, or the spec
   this session just approved. If the session holds no spec, ask which spec
   to use. Stop until your human partner answers.
-- **If the spec has no `## Phases` section,** write nothing. Invoke
+- **If the spec has no `## Phases` section,** or an entry lacks a field,
+  or a `waits_on` or `deferred:` names a later phase, write nothing. Invoke
   `superpowers-extended-cc:brainstorming` on that spec: the cut is your
   human partner's.
 - **Find the spec's letter.** It is the id on the spec's first line
@@ -71,10 +72,11 @@ Do all of this in the main checkout, on `base`.
    - `umbrella`: the spec's repo-relative path. `base`: the branch.
    - `learned`: the seed (below).
    - `phases`: 1 per entry, in the section's order. Take `id`, `title`,
-     `depends_on` and `waits_on` from the entry. Put every phase in
-     `waits_on` also in `depends_on`: Resume's pick reads only
-     `depends_on`.
-   - `partner_questions`: the entry's `deferred:` questions, else `[]`.
+     `depends_on` and `waits_on` from the entry. Put each phase that a
+     `waits_on` entry or a `deferred:` entry names in `depends_on`:
+     Resume's pick reads only `depends_on`.
+   - `partner_questions`: the question of each `deferred:` entry, without
+     `deferred:` and `(after …)`, else `[]`.
    - `status`: `needs-partner` if it has `partner_questions`, else `waiting`
      if it has `waits_on`, else `known`.
    - `spec`: the umbrella, except for a linked plan. `plan`: null, except
@@ -103,7 +105,8 @@ Do all of this in the main checkout, on `base`.
      `{"edit": [["<item>", "<the new line>"]]}`. Copy `item` exactly as
      the line gives it, which is how `record.py carried` printed it.
    - Run `record.py set-closing-key <record> <phase> unfinished edit
-     --value-file <path>`.
+     --value-file <path>`. `<phase>` is the phase that the `**Carried:**`
+     line names in the old record, not the adopting phase.
    - If it refuses because the line is not there, read
      `record.py get <record> <phase> closing.unfinished`, find the item's
      line by its text, and edit that line.

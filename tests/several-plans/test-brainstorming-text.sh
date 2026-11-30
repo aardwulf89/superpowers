@@ -57,6 +57,9 @@ if [[ -f "$REPO_ROOT/$SP" ]]; then
     '**Carried:**' '**Base:**' 'deferred:' 'record.py carried'; do
     has $SP "$s"
   done
+  has $SP 'Write an adopted item into its'
+  has $SP "the builder's call"
+  lacks $SP 'is also a phase it depends on'
 else
   checks=$((checks + 1))
   echo "[FAIL] $SP is missing" >&2
