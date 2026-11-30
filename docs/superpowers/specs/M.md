@@ -139,7 +139,7 @@ covers, tightly:
 - **The cut** is made with the partner, in the conversation, before the
   doc. For each part, give an id, a title, what it builds, its limits,
   `depends_on` and `waits_on`. Phase ids are the spec's letter plus a
-  number in work order (`M1`, `M2`). The spec's first save fixes the
+  number in work order (`K1`, `K2`). The spec's first save fixes the
   letter, so the ids are known when the doc is written.
 - **The contract,** per part, as above. Before approval, check each part
   against it. A part with an open decision is not ready.
