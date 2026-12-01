@@ -49,12 +49,9 @@ that instruction. The approval covers:
   approved spec replaces a brainstorm.
 - **The Execution Handoff of `writing-plans`.** The handoff asks your human
   partner, in 1 `AskUserQuestion`, how to execute the plan. Answer it
-  yourself: **Subagent-Driven (this session)**, the default of
-  `writing-plans`. Log the answer as a ruling. Ask no question. A chain
-  never picks a Parallel Session: both Parallel Session options open a
-  second session, and the chain's session must build its own phase. If a
-  session is nearly out of context, it stops as any stage stops, and the
-  next session resumes the phase.
+  yourself, always with **Subagent-Driven (this session)**, the default of
+  `writing-plans`: the chain's session builds its own phase. Log the answer
+  as a ruling. Ask no question.
 - **The worktree consent of `using-git-worktrees`.** The stated preference
   is a worktree. If the project's instructions say to build in place, the
   phase builds on its own branch in the main checkout. The approval covers
