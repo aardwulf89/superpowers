@@ -1,6 +1,6 @@
 {
   "name": "superpowers-extended-cc",
-  "version": "7.1.2-dev+aardwulf.15",
+  "version": "7.1.2-dev+aardwulf.16",
   "description": "Superpowers skills and runtime bootstrap for coding agents",
   "type": "module"
 }
