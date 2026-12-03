@@ -202,8 +202,40 @@ run "$r" --phase >/dev/null 2>&1 || rc=$?
 check "--phase with no letter exits 2" 2 "$rc"
 
 # The repo's own tree: the specs and plans carried over from the obra-based
-# fork keep their letters, so the next ones continue after them.
-check "own tree: next spec letter" G "$(cd "$REPO_ROOT" && bash "$NEXT")"
+# fork keep their letters, so the next ones continue after them. The tree
+# grows with every spec, so this checks properties, never a fixed letter:
+# the answer is a spec letter, no doc's first line uses it, and it comes
+# after every letter that a first line uses. (History and effort records can
+# retire more letters, so it need not be the very next one.)
+own_next=$(cd "$REPO_ROOT" && bash "$NEXT")
+own_verdict=$(python3 - "$REPO_ROOT" "$own_next" <<'PYEOF'
+import glob, re, sys
+root, nxt = sys.argv[1], sys.argv[2]
+ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+PART = r"(?:[a-hjkmnp-z]+|[1-9][0-9]*)*"
+ID_LINE = re.compile(r"^# ([A-HJ-NP-Z]+)(?:[1-9][0-9]*" + PART + r"(?:\.[1-9][0-9]*" + PART + r")?)?:")
+def key(w):
+    return (len(w), [ALPHA.index(c) for c in w])
+if not re.fullmatch(r"[A-HJ-NP-Z]+", nxt):
+    print(f"'{nxt}' is not a spec letter"); sys.exit()
+used = set()
+for d in ("docs/superpowers/specs", "docs/superpowers/plans"):
+    for f in glob.glob(f"{root}/{d}/*.md"):
+        with open(f, encoding="utf-8", errors="replace") as fh:
+            m = ID_LINE.match(fh.readline())
+        if m:
+            used.add(m.group(1))
+if not used:
+    print("no spec letters found in the tree"); sys.exit()
+if nxt in used:
+    print(f"'{nxt}' is already used"); sys.exit()
+top = max(used, key=key)
+if key(nxt) <= key(top):
+    print(f"'{nxt}' does not come after the highest used letter '{top}'"); sys.exit()
+print("ok")
+PYEOF
+)
+check "own tree: next spec letter is unused and after every used letter" ok "$own_verdict"
 # Spec E names E1–E3 in its text (labels of its record changes), which
 # the tool retires as phase ids, as it does every K<n> in spec K's text.
 check "own tree: next phase of E" E4 "$(cd "$REPO_ROOT" && bash "$NEXT" --phase E)"

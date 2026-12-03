@@ -10,7 +10,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 GATE="$REPO_ROOT/scripts/ste-changed.py"
-CONFIG="$HOME/Projects/lairage/.vale.ini"
+CONFIG="$HOME/Projects/nice9/.vale.ini"
 
 if ! command -v vale >/dev/null 2>&1; then
   echo "SKIP: vale not installed"

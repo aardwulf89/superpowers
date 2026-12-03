@@ -59,7 +59,7 @@ def changed_lines(rel, base, untracked):
 parser = argparse.ArgumentParser()
 parser.add_argument("--base")
 parser.add_argument("--config",
-                    default=os.path.expanduser("~/Projects/lairage/.vale.ini"))
+                    default=os.path.expanduser("~/Projects/nice9/.vale.ini"))
 args = parser.parse_args()
 
 base = args.base or git("merge-base", "HEAD", "main").strip()
