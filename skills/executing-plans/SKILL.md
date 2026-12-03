@@ -288,7 +288,9 @@ read its output, and compare. Three outcomes:
   as `Task <id>: Ruling: <finding> — <what you decided and why>`, and
   continue. The ruling is carried, not remembered: later tasks that touch
   the same interface read it from the ledger.
-- **The task must be done in parts.** Ledger
+- **The task must be done in parts.** Too big, too many files, too long
+  for one pass: you split it, and you implement every part yourself in
+  this session. Never hand a task or a part to a subagent. Ledger
   `Task <id>: Ruling: split into <id>a (<what>) and <id>b (<what>) — <why>`.
   - Give each part 1 lowercase letter, skipping i, l and o. If a part splits
     again, it alternates to a number (K3.4 → K3.4a, K3.4b; K3.4a → K3.4a1, K3.4a2, never K3.4aa).
@@ -438,6 +440,7 @@ the issues that the plan's spec records.
 | "The plan is wrong here, I'll just do the right thing" | Do the right thing and ledger the ruling. Unledgered deviation is a decision made in secret. |
 | "I'll write the ledger lines after a few tasks" | Compaction does not wait for a convenient moment. One line per task, in the same message as the commit. |
 | "I'll sync .tasks.json at the end" | A session that dies mid-plan resumes from `.tasks.json`. Sync after every status change. |
+| "This task is too big, I'll dispatch an agent for it" | Your human partner chose Native to have no implementer subagents. Split the task and implement each part yourself. The final reviewer is the only subagent this skill dispatches. |
 | "Let me check in before the next task" | They chose inline to spend less. Progress prompts spend their time instead. Only the four stops stop you. |
 | "I read my own diff carefully; the final reviewer is redundant" | Same author, same blind spots. The reviewer is the only fresh context this run buys. |
 | "Tests should pass, the change was trivial" | "Should" is not evidence. The contract requires the command and its output. |
