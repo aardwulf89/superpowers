@@ -44,8 +44,10 @@ done
 has $SK 'docs/superpowers/efforts/<id>.json'
 has $SK 'worktree-<phase id>'
 has $SK '<phase id>.build.json'
-has $SK 'Subagent-Driven (this session)'
-has $SK 'never picks a Parallel Session'
+has $SK 'Native (this session)'
+has $SK 'superpowers-extended-cc:executing-plans'
+lacks $SK 'Subagent-Driven (this session)'
+lacks $SK 'Parallel Session'
 has $SK 'superpowers-extended-cc:writing-plans'
 
 lacks $RM '"branch":'

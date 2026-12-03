@@ -56,10 +56,12 @@ has $R '<phase id>.build.json'
 has $R 'docs(<phase id>): build results'
 lacks $R 'copy its\n  "Rulings I made" into `closing.rulings`'
 
-# The Plan stage answers pcvelz's handoff, and the tasks file is committed with the plan.
-has $R 'Subagent-Driven (this session)'
+# The Plan stage answers the writing-plans handoff with Native, and the tasks file is committed with the plan.
+has $R 'Native (this session)'
+lacks $R 'Subagent-Driven (this session)'
 has $R '<phase id>.md.tasks.json'
-has $R 'superpowers-extended-cc:subagent-driven-development'
+has $R 'Invoke `superpowers-extended-cc:executing-plans`'
+lacks $R 'superpowers-extended-cc:subagent-driven-development'
 
 # Step 2 brings base up to date before the settle, so a PR merged on the
 # forge reads as merged (its results file is on base) and is not merged

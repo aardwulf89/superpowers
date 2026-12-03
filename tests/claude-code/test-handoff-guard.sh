@@ -117,7 +117,7 @@ lines = [
             \"header\": \"Execution\",
             \"options\": [
                 {\"label\": \"Subagent-Driven (this session)\", \"description\": \"fast\"},
-                {\"label\": \"Parallel Session (separate)\", \"description\": \"worktree\"}
+                {\"label\": \"Native (this session)\", \"description\": \"worktree\"}
             ]
         }]
     }}]}}
@@ -165,7 +165,7 @@ inp = {
             'header': 'Execution',
             'options': [
                 {'label': 'Subagent-Driven (this session)', 'description': 'I dispatch fresh subagent per task, review between tasks, fast iteration'},
-                {'label': 'Parallel Session (separate)', 'description': 'Open new session in worktree with executing-plans, batch execution with checkpoints'}
+                {'label': 'Native (this session)', 'description': 'I implement every task myself, then one whole-branch review'}
             ]
         }]
     },
@@ -296,7 +296,7 @@ rc=$(run_hook "$INPUT")
 assert "exit code" "2" "$rc"
 assert_stderr_contains "headline present" "EXECUTION HANDOFF VIOLATION — WRONG AskUserQuestion STRUCTURE"
 assert_stderr_contains "required YAML: option 1 label" "Subagent-Driven (this session)"
-assert_stderr_contains "required YAML: option 2 label" "Parallel Session (separate)"
+assert_stderr_contains "required YAML: option 2 label" "Native (this session)"
 assert_stderr_contains "footer trace log" "Trace log:"
 assert_stderr_contains "footer rationale" "docs/model-routing-flow.md"
 echo ""
@@ -356,8 +356,8 @@ INPUT=$(make_wrong_options_input "$WORK/armed-via-skill.jsonl")
 run_hook "$INPUT" >/dev/null || true
 assert_stderr_contains "required YAML header" "header: \"Execution\""
 assert_stderr_contains "required question text" "How would you like to execute it?"
-assert_stderr_contains "subagent description in YAML" "fresh subagent per task"
-assert_stderr_contains "parallel description in YAML" "subagent-driven-development"
+assert_stderr_contains "subagent description in YAML" "a fresh subagent implements each task"
+assert_stderr_contains "native description in YAML" "I implement every task myself"
 assert_stderr_contains "option 1 instruction" "Re-issue AskUserQuestion with exactly that structure"
 assert_stderr_contains "option 2 instruction" "CLARIFICATION"
 assert_stderr_contains "option 3 instruction" "SUPERPOWERS_ROUTING_GUARD=0"
@@ -384,7 +384,7 @@ echo "Test 19: re-arm for a second plan — stale TaskCreate from plan 1 must NO
 cat > "$WORK/rearm-second-plan.jsonl" <<'EOF'
 {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"superpowers-extended-cc:writing-plans"}}]}}
 {"type":"assistant","message":{"content":[{"type":"tool_use","name":"TaskCreate","input":{"subject":"Task 1","description":"goal"}}]}}
-{"type":"assistant","message":{"content":[{"type":"tool_use","name":"AskUserQuestion","input":{"questions":[{"question":"Plan complete. How would you like to execute it?","options":[{"label":"Subagent-Driven (this session)"},{"label":"Parallel Session (separate)"}]}]}}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"AskUserQuestion","input":{"questions":[{"question":"Plan complete. How would you like to execute it?","options":[{"label":"Subagent-Driven (this session)"},{"label":"Native (this session)"}]}]}}]}}
 {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"superpowers-extended-cc:writing-plans"}}]}}
 EOF
 INPUT=$(make_wrong_options_input "$WORK/rearm-second-plan.jsonl")
@@ -420,58 +420,6 @@ INPUT=$(make_wrong_options_input "$WORK/armed-via-skill.jsonl")
 _rc=0
 env HOME="$ISOLATED_HOME" /bin/bash "$HOOK" >/dev/null 2>"$WORK/stderr" <<< "$INPUT" && _rc=$? || _rc=$?
 assert "armed wrong-menu blocks under /bin/bash" "2" "$_rc"
-echo ""
-
-echo "Test 22: recommendation direction vs measured context usage"
-# The last assistant entry's usage (input + cache tokens) is the measured
-# context size. Window defaults to 200000; 140k => 70%, 10k => 5%.
-make_usage_transcript() { # $1=out-file $2=total-tokens
-    cat "$WORK/armed-via-skill.jsonl" > "$1"
-    python3 -c "
-import json, sys
-entry = {'type': 'assistant', 'message': {'usage': {'input_tokens': 1000, 'cache_read_input_tokens': int(sys.argv[2]) - 1000, 'cache_creation_input_tokens': 0}, 'content': [{'type': 'text', 'text': 'Skill note'}]}}
-open(sys.argv[1], 'a').write(json.dumps(entry) + '\n')
-" "$1" "$2"
-}
-make_recommended_input() { # $1=transcript $2=which(subagent|parallel)
-    python3 -c "
-import json, sys
-which = sys.argv[3]
-sub = 'Subagent-Driven (this session)' + (' (Recommended)' if which == 'subagent' else '')
-par = 'Parallel Session (separate)' + (' (Recommended)' if which == 'parallel' else '')
-inp = {
-    'tool_name': 'AskUserQuestion',
-    'tool_input': {'questions': [{
-        'question': 'Plan complete and saved to docs/superpowers/plans/2026-06-10-foo.md. How would you like to execute it?',
-        'header': 'Execution',
-        'options': [{'label': sub, 'description': 'd'}, {'label': par, 'description': 'd'}]}]},
-    'transcript_path': sys.argv[1],
-    'cwd': sys.argv[2]
-}
-print(json.dumps(inp))
-" "$1" "$WORK/project" "$2"
-}
-make_usage_transcript "$WORK/armed-high-usage.jsonl" 140000
-make_usage_transcript "$WORK/armed-low-usage.jsonl" 10000
-# A percentage needs a proven window; an auto-compact at <=200k proves 200k.
-prove_200k() { # $1=transcript
-    echo '{"type": "system", "subtype": "compact_boundary", "compactMetadata": {"trigger": "auto", "preTokens": 168000}}' >> "$1"
-}
-cp "$WORK/armed-high-usage.jsonl" "$WORK/armed-high-unproven.jsonl"
-prove_200k "$WORK/armed-high-usage.jsonl"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-high-usage.jsonl" subagent)")
-assert "70% used + Subagent recommended → block" "2" "$rc"
-assert_stderr_contains "block cites measured percentage" "70%"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-high-usage.jsonl" parallel)")
-assert "70% used + Parallel recommended → allow" "0" "$rc"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-low-usage.jsonl" parallel)")
-assert "5% used + Parallel recommended → block" "2" "$rc"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-low-usage.jsonl" subagent)")
-assert "5% used + Subagent recommended → allow" "0" "$rc"
-rc=$(run_hook "$(make_compliant_input "$WORK/armed-high-usage.jsonl")")
-assert "70% used + no (Recommended) marker → allow (fail-open)" "0" "$rc"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-via-skill.jsonl" subagent)")
-assert "no usage data + Subagent recommended → allow (fail-open)" "0" "$rc"
 echo ""
 
 echo "Test 23: skill-body injection after arm must NOT disarm"
@@ -518,47 +466,6 @@ assert "mention of execution skill in free text does not disarm → still blocke
 INPUT=$(make_wrong_options_input "$WORK/disarmed-by-execution.jsonl")
 rc=$(run_hook "$INPUT")
 assert "execution Skill invocation still disarms → allow" "0" "$rc"
-echo ""
-
-echo "Test 24: measured usage above 200k proves a 1M window"
-# 462k measured (live Fable 1M handoff) is 46% of 1M, not 231% of 200k.
-make_usage_transcript "$WORK/armed-1m-usage.jsonl" 462000
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-1m-usage.jsonl" subagent)")
-assert "462k used + Subagent recommended → allow (46% of 1M)" "0" "$rc"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-1m-usage.jsonl" parallel)")
-assert "462k used + Parallel recommended → block (46% of 1M)" "2" "$rc"
-assert_stderr_contains "block cites promoted window" "1000000-token window"
-make_usage_transcript "$WORK/armed-1m-high.jsonl" 700000
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-1m-high.jsonl" subagent)")
-assert "700k used + Subagent recommended → block (70% of 1M)" "2" "$rc"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-1m-usage.jsonl" parallel)" SUPERPOWERS_CONTEXT_WINDOW=500000)
-assert "explicit window is never promoted (462k/500k=92%, Parallel ok)" "0" "$rc"
-echo ""
-
-echo "Test 25: unproven window only blocks when the 200k and 1M readings agree"
-# Live miss (2026-09-18): 196k on a 1M session read as 98% of 200k; the guard
-# forced a Parallel recommendation and the model then refused to edit its own
-# plan file, citing the number. Nothing in that transcript proved the window.
-make_usage_transcript "$WORK/armed-196k-unproven.jsonl" 196000
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-196k-unproven.jsonl" subagent)")
-assert "196k, window unproven + Subagent recommended → allow" "0" "$rc"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-high-unproven.jsonl" subagent)")
-assert "140k, window unproven + Subagent recommended → allow" "0" "$rc"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-low-usage.jsonl" parallel)")
-assert "10k, window unproven + Parallel recommended → block (low on either window)" "2" "$rc"
-assert_stderr_contains "unproven block does not assert a window" "at most 5%"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-196k-unproven.jsonl" subagent)" SUPERPOWERS_CONTEXT_WINDOW=200000)
-assert "196k + explicit 200k window + Subagent recommended → block" "2" "$rc"
-# An earlier peak above 200k keeps proving 1M after a compaction dropped usage.
-make_usage_transcript "$WORK/armed-1m-then-low.jsonl" 462000
-python3 -c "
-import json, sys
-entry = {'type': 'assistant', 'message': {'usage': {'input_tokens': 150000}, 'content': [{'type': 'text', 'text': 'after compact'}]}}
-open(sys.argv[1], 'a').write(json.dumps(entry) + '\n')
-" "$WORK/armed-1m-then-low.jsonl"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-1m-then-low.jsonl" parallel)")
-assert "150k after a 462k peak + Parallel recommended → block (15% of 1M)" "2" "$rc"
-assert_stderr_contains "peak keeps the 1M window" "1000000-token window"
 echo ""
 
 echo "Test 26: user message that only MENTIONS writing-plans (no command-name tag) must NOT arm"
@@ -703,10 +610,10 @@ rc=$(run_hook "$INPUT")
 assert "real command-message/command-name/command-args format arms → non-handoff question blocked" "2" "$rc"
 echo ""
 
-echo "Test 32: wrong-structure block message names subagent-driven-development's per-task review, not the old WITHOUT phrasing"
+echo "Test 32: wrong-structure block message describes the Native option, not the old WITHOUT phrasing"
 INPUT=$(make_wrong_options_input "$WORK/armed-via-skill.jsonl")
 run_hook "$INPUT" >/dev/null || true
-assert_stderr_contains "mentions subagent-driven-development per-task review" "runs subagent-driven-development with the same per-task review"
+assert_stderr_contains "names the Native option's single whole-branch review" "one fresh reviewer on the most capable model checks the whole branch"
 if grep -qF "WITHOUT the per-task review loop" "$WORK/stderr" 2>/dev/null; then
     echo "  [FAIL] must not contain stale WITHOUT phrasing"
     FAILED=$((FAILED + 1))
@@ -726,103 +633,6 @@ else
 fi
 echo ""
 
-echo "Test 34: low-context block with Parallel recommended uses the new phrasing"
-rc=$(run_hook "$(make_recommended_input "$WORK/armed-low-usage.jsonl" parallel)")
-assert "10% low usage + Parallel recommended → block" "2" "$rc"
-if grep -qF "drops the per-task review loop" "$WORK/stderr" 2>/dev/null; then
-    echo "  [FAIL] must not contain stale 'drops the per-task review loop' phrasing"
-    FAILED=$((FAILED + 1))
-else
-    echo "  [PASS] must not contain stale 'drops the per-task review loop' phrasing"
-fi
-assert_stderr_contains "new low-context phrasing" "a fresh session gains nothing yet"
-echo ""
-
-echo "Test 35 (T3): wrong-structure block message names the inline parallel-session option"
-INPUT=$(make_wrong_options_input "$WORK/armed-via-skill.jsonl")
-run_hook "$INPUT" >/dev/null || true
-assert_stderr_contains "third label present in block message" "Parallel Session, inline (separate)"
-echo ""
-
-# ---------------------------------------------------------------------------
-# parallelSession routing-key tests (T4a-T4e)
-# ---------------------------------------------------------------------------
-
-# Generic N-option menu builder (no "(Recommended)" markers — the context
-# recommendation rule stays out of play for these tests).
-make_menu_input() {
-    local transcript="$1" cwd="$2"; shift 2
-    python3 -c "
-import json, sys
-transcript = sys.argv[1]
-cwd = sys.argv[2]
-labels = sys.argv[3:]
-options = [{'label': l, 'description': 'd'} for l in labels]
-inp = {
-    'tool_name': 'AskUserQuestion',
-    'tool_input': {'questions': [{
-        'question': 'Plan complete and saved to docs/superpowers/plans/2026-06-10-foo.md. How would you like to execute it?',
-        'header': 'Execution',
-        'options': options}]},
-    'transcript_path': transcript,
-    'cwd': cwd
-}
-print(json.dumps(inp))
-" "$transcript" "$cwd" "$@"
-}
-
-LABEL_SUB="Subagent-Driven (this session)"
-LABEL_PARALLEL="Parallel Session (separate)"
-LABEL_PARALLEL_INLINE="Parallel Session, inline (separate)"
-
-# Routing file forcing the separate-session route to subagent-driven-development.
-ROUTING_DIR_SDD="$WORK/project-parallel-sdd/docs/superpowers"
-mkdir -p "$ROUTING_DIR_SDD"
-cat > "$ROUTING_DIR_SDD/model-routing.json" <<'EOF'
-{"mechanical":"haiku","standard":"sonnet","frontier":"inherit","parallelSession":"subagent-driven-development"}
-EOF
-
-# Routing file forcing the separate-session route to executing-plans.
-ROUTING_DIR_EXEC="$WORK/project-parallel-exec/docs/superpowers"
-mkdir -p "$ROUTING_DIR_EXEC"
-cat > "$ROUTING_DIR_EXEC/model-routing.json" <<'EOF'
-{"mechanical":"haiku","standard":"sonnet","frontier":"inherit","parallelSession":"executing-plans"}
-EOF
-
-echo "Test 36 (T4a): parallelSession=subagent-driven-development + all three labels → block"
-INPUT=$(make_menu_input "$WORK/armed-via-skill.jsonl" "$WORK/project-parallel-sdd" "$LABEL_SUB" "$LABEL_PARALLEL" "$LABEL_PARALLEL_INLINE")
-rc=$(run_hook "$INPUT")
-assert "exit code" "2" "$rc"
-assert_stderr_contains "cites parallelSession key" "parallelSession"
-assert_stderr_contains "cites the disallowed inline label" "Parallel Session, inline (separate)"
-echo ""
-
-echo "Test 37 (T4b): parallelSession=executing-plans + all three labels → block"
-INPUT=$(make_menu_input "$WORK/armed-via-skill.jsonl" "$WORK/project-parallel-exec" "$LABEL_SUB" "$LABEL_PARALLEL" "$LABEL_PARALLEL_INLINE")
-rc=$(run_hook "$INPUT")
-assert "exit code" "2" "$rc"
-assert_stderr_contains "cites parallelSession key" "parallelSession"
-assert_stderr_contains "cites the disallowed plain-parallel label" "Parallel Session (separate)"
-echo ""
-
-echo "Test 38 (T4c): parallelSession=executing-plans + matching two-option menu → allow"
-INPUT=$(make_menu_input "$WORK/armed-via-skill.jsonl" "$WORK/project-parallel-exec" "$LABEL_SUB" "$LABEL_PARALLEL_INLINE")
-rc=$(run_hook "$INPUT")
-assert "exit code" "0" "$rc"
-echo ""
-
-echo "Test 39 (T4d): no parallelSession key + all three labels → allow"
-INPUT=$(make_menu_input "$WORK/armed-via-skill.jsonl" "$WORK/project" "$LABEL_SUB" "$LABEL_PARALLEL" "$LABEL_PARALLEL_INLINE")
-rc=$(run_hook "$INPUT")
-assert "exit code" "0" "$rc"
-echo ""
-
-echo "Test 40 (T4e): parallelSession=subagent-driven-development + matching two-option menu → allow"
-INPUT=$(make_menu_input "$WORK/armed-via-skill.jsonl" "$WORK/project-parallel-sdd" "$LABEL_SUB" "$LABEL_PARALLEL")
-rc=$(run_hook "$INPUT")
-assert "exit code" "0" "$rc"
-echo ""
-
 echo "Test 41: wrong-structure block message must not contain stale 'Good default' phrasing"
 INPUT=$(make_wrong_options_input "$WORK/armed-via-skill.jsonl")
 run_hook "$INPUT" >/dev/null || true
@@ -832,6 +642,25 @@ if grep -qF "Good default" "$WORK/stderr" 2>/dev/null; then
 else
     echo "  [PASS] must not contain stale 'Good default' phrasing"
 fi
+echo ""
+
+echo "Test 43: the retired Parallel Session menu no longer satisfies the guard → block"
+INPUT=$(python3 -c "
+import json, sys
+print(json.dumps({
+    'tool_name': 'AskUserQuestion',
+    'tool_input': {'questions': [{
+        'question': 'Plan complete and saved to docs/superpowers/plans/2026-06-10-foo.md. How would you like to execute it?',
+        'header': 'Execution',
+        'options': [{'label': 'Subagent-Driven (this session)', 'description': 'd'},
+                    {'label': 'Parallel Session (separate)', 'description': 'd'}]}]},
+    'transcript_path': sys.argv[1],
+    'cwd': sys.argv[2]
+}))
+" "$WORK/armed-via-skill.jsonl" "$WORK/project")
+rc=$(run_hook "$INPUT")
+assert "old Subagent-Driven + Parallel Session menu → block" "2" "$rc"
+assert_stderr_contains "teach message names Native" "Native (this session)"
 echo ""
 
 # ---------------------------------------------------------------------------
@@ -851,7 +680,7 @@ J_AG='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent
 J_TU='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"TaskUpdate","input":{"taskId":"1","status":"in_progress"}}]}}'
 J_TU_DEP='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"TaskUpdate","input":{"taskId":"2","addBlockedBy":["1"]}}]}}'
 J_SDD='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"superpowers-extended-cc:subagent-driven-development"}}]}}'
-J_HQ='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"AskUserQuestion","input":{"questions":[{"question":"How would you like to execute it?","options":[{"label":"Subagent-Driven (this session)"},{"label":"Parallel Session (separate)"}]}]}}]}}'
+J_HQ='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"AskUserQuestion","input":{"questions":[{"question":"How would you like to execute it?","options":[{"label":"Subagent-Driven (this session)"},{"label":"Native (this session)"}]}]}}]}}'
 J_ASK='{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_q1","name":"AskUserQuestion","input":{"questions":[{"question":"Park or drop this idea?","options":[{"label":"Park"},{"label":"Drop"}]}]}}]}}'
 # A denied PreToolUse call comes back as an error tool_result carrying the
 # hook's stderr; both content shapes (string and text-block list) occur.

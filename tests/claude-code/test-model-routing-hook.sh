@@ -718,24 +718,5 @@ assert "native-metadata tier=standard, model=haiku → block" "2" "$rc"
 assert_stderr_contains "names resolved model sonnet" "model 'sonnet'"
 echo ""
 
-echo "Test 35: routing file with parallelSession key present → other gate branches unaffected"
-# Regression pin: the optional parallelSession key (consumed by the
-# handoff-guard hook for the writing-plans menu) must not perturb this
-# hook's tier-matching decisions when present in the same routing file.
-PARALLEL_DIR="$WORK/parallelsessionproject/docs/superpowers"
-mkdir -p "$PARALLEL_DIR"
-cat > "$PARALLEL_DIR/model-routing.json" <<'EOF'
-{"mechanical":"haiku","standard":"sonnet","frontier":"inherit","parallelSession":"executing-plans"}
-EOF
-INPUT=$(printf '{"tool_name":"Agent","tool_input":{"subagent_type":"general-purpose","model":"haiku","prompt":"go"},"transcript_path":"%s","cwd":"%s"}' \
-    "$WORK/tier-mechanical.jsonl" "$WORK/parallelsessionproject")
-rc=$(run_hook "$INPUT")
-assert "tier=mechanical, model=haiku, parallelSession key present → still allow" "0" "$rc"
-INPUT=$(printf '{"tool_name":"Agent","tool_input":{"subagent_type":"general-purpose","model":"opus","prompt":"go"},"transcript_path":"%s","cwd":"%s"}' \
-    "$WORK/tier-mechanical.jsonl" "$WORK/parallelsessionproject")
-rc=$(run_hook "$INPUT")
-assert "tier=mechanical, model=opus, parallelSession key present → still block" "2" "$rc"
-echo ""
-
 echo "=== Summary: $FAILED failure(s) ==="
 exit "$FAILED"

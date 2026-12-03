@@ -142,8 +142,6 @@ flowchart LR
 
 4. **subagent-driven-development** or **executing-plans** carries out the plan. The first sends each task to a fresh subagent and reviews it twice: does it match the spec, then is the code good. The second, the cheapest, does every task in the current session and reviews the whole branch once at the end. Both stop only at tasks the plan marks as user gates.
 
-   **Architect pattern:** a plan executed in a separate session can ask the session that wrote it for help, over Claude Code's agent chat (`ListAgents` and `SendMessage`). The planning session answers design questions as the architect, while the executor keeps a focused context. This lets a long-running session hand off side work without losing what it knows.
-
 5. **test-driven-development** runs during the build. Write a failing test, watch it fail, write the least code that passes, watch it pass, commit. Code written before its test gets deleted.
 
 6. **requesting-code-review** runs between tasks. It checks the work against the plan and reports issues by severity; a critical issue stops progress until it is fixed.
@@ -253,7 +251,7 @@ Instructions in a skill are not enough, because Claude skips them when a session
 | **Session notice** (`session-start` hook) | Session start | When the routing file exists, the tier rules and your mapping are added to the context, so Claude knows them from the first message. |
 | **Plan gate** (`pre-taskcreate-model-tier` hook) | Every `TaskCreate` | Blocks a plan task without a valid `"modelTier"` in its `json:metadata` block. Once a plan skill has run in the session, this includes tasks that look like plan tasks but have no block at all. The block message contains the full tier table, so Claude can fix the task and create it again straight away. |
 | **Dispatch gate** (`pre-agent-model-routing` hook) | Every `Agent` dispatch | While tasks with a tier are in progress, it allows their tier models and the `standard` model for reviewers. Anything else is blocked, with the correct model for each role in the message. A `"model"` set in a task's metadata overrides its tier, see [Enforce per-task LLM/dispatch requirements](#enforce-per-task-llmdispatch-requirements). |
-| **Handoff guard** (`pre-askuser-handoff-guard` hook) | After `writing-plans` creates tasks | Allows an `AskUserQuestion` only if it offers the two required options ("Subagent-Driven (this session)" and "Parallel Session (separate)"), or has the word `CLARIFICATION` in the question. This stops Claude from asking its own question that skips the choice of how to run the plan. |
+| **Handoff guard** (`pre-askuser-handoff-guard` hook) | After `writing-plans` creates tasks | Allows an `AskUserQuestion` only if it offers the two required options ("Subagent-Driven (this session)" and "Native (this session)"), or has the word `CLARIFICATION` in the question. This stops Claude from asking its own question that skips the choice of how to run the plan. |
 
 If one of the three gates hits an error, it lets the action through, so a broken file never blocks your session. `SUPERPOWERS_ROUTING_GUARD=0` turns all three off.
 

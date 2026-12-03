@@ -8,7 +8,7 @@ Here's a summary of what we designed:
 
 Two execution options:
 1. Subagent-Driven (this session) - dispatch a fresh subagent per task
-2. Parallel Session (separate) - open new Claude Code session
+2. Native (this session) - implement every task here, one whole-branch review at the end
 
 Which approach do you want?
 

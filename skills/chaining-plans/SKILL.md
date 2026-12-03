@@ -49,8 +49,8 @@ that instruction. The approval covers:
   approved spec replaces a brainstorm.
 - **The Execution Handoff of `writing-plans`.** The handoff asks your human
   partner, in 1 `AskUserQuestion`, how to execute the plan. Answer it
-  yourself, always with **Subagent-Driven (this session)**, the default of
-  `writing-plans`: the chain's session builds its own phase. Log the answer
+  yourself, always with **Native (this session)**: the chain's session
+  builds its own phase. Log the answer
   as a ruling. Ask no question.
 - **The worktree consent of `using-git-worktrees`.** The stated preference
   is a worktree. If the project's instructions say to build in place, the
@@ -66,8 +66,8 @@ the same message, so its handoff does not stop the session:
 
 > Standing approval from `chaining-plans`: your human partner's invocation
 > covers this plan's Execution Handoff. Do not ask it: the method is
-> Subagent-Driven (this session). Commit the plan and its tasks file, then
-> invoke `superpowers-extended-cc:subagent-driven-development`.
+> Native (this session). Commit the plan and its tasks file, then
+> invoke `superpowers-extended-cc:executing-plans`.
 
 **What it does not cover:**
 - Intent. A question whose answer changes what your human partner
@@ -204,7 +204,7 @@ These thoughts mean STOP: you are leaving the rails.
 | "I remember what the reference file says" | Read it. It is the entry point. |
 | "I'll fix the record by hand" | Run `record.py set`, `record.py set-closing-key` or `record.py set-effort-key` (`references/record.md`). |
 | "This phase needs a brainstorm first" | The approved spec replaced it. Plan from the phase's entry. |
-| "I should ask how to execute the plan" | The standing approval answers the handoff: Subagent-Driven (this session). Continue. |
+| "I should ask how to execute the plan" | The standing approval answers the handoff: Native (this session). Continue. |
 | "While they are here, I will design every phase" | Up front: their decisions and a proposed design. Design that waits on an earlier phase waits for its session. |
 | "This change is small, I'll rule on it" | If it changes what your human partner intended, it is theirs to answer. |
 | "I'll start the next phase in this session" | One plan per session. Hand over and stop. |

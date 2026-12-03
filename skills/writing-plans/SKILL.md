@@ -288,19 +288,17 @@ AskUserQuestion:
   header: "Execution"
   options:
     - label: "Subagent-Driven (this session)"
-      description: "Runs here: fresh subagent per task, spec and quality review after every task."
-    - label: "Parallel Session (separate)"
-      description: "You open a second session that runs subagent-driven-development with the same per-task review, while this one stays alive to answer its questions. Choose it when this session is nearly out of context."
-    - label: "Parallel Session, inline (separate)"
-      description: "You open a second session that implements every task itself, without subagents, with one review of the whole branch at the end. Fewest tokens, fewer bugs caught along the way. Choose it when the plan has no frontier tasks and a cheaper model should do the work."
+      description: "Runs here: a fresh subagent implements each task and a fresh reviewer checks it before the next one starts, then a whole-branch review at the end. Most thorough; costs a fresh context per task and per review."
+    - label: "Native (this session)"
+      description: "Runs here: I implement every task myself, then one fresh reviewer on the most capable model checks the whole branch. Cheapest and fastest; no independent review until the end."
 ```
 
-**Recommend one option:** append " (Recommended)" to the better fit's label (list it first) and prepend a one-line reason to its description. Default Subagent-Driven — the review loop is the point. Recommend Parallel Session only for a nearly-exhausted session; task count alone is never the reason. Cost is your human partner's reason, not yours: name it in the description, never in the recommendation. On a Fable/Opus session with no frontier tasks, add to the inline Parallel description which cheaper model fits (e.g. Sonnet); with frontier tasks, offer no cheaper model: the second session runs every task on the model it starts with. Never reword the base labels.
+**Recommend one option:** append " (Recommended)" to the better fit's label (list it first) and prepend a one-line reason to its description, taken from the plan: how much the tasks depend on each other's interfaces, how many there are, and what a shipped mistake would cost. Never reword the base labels.
 
 **If you are about to call ExitPlanMode, STOP — call AskUserQuestion instead.**
 
 <HARD-GATE>
-STOP. The user has chosen an execution method. You MUST invoke the corresponding skill using the Skill tool NOW. Do NOT implement tasks yourself — do NOT read files, make edits, or update task statuses. Your ONLY permitted action is invoking the skill below.
+STOP. The user has chosen an execution method. You MUST invoke the corresponding skill using the Skill tool NOW. Do NOT start on the tasks before the skill loads — do NOT read files, make edits, or update task statuses. Your ONLY permitted action is invoking the skill below.
 
 **If Subagent-Driven chosen:**
 Invoke the Skill tool: `superpowers-extended-cc:subagent-driven-development`
@@ -308,18 +306,10 @@ Invoke the Skill tool: `superpowers-extended-cc:subagent-driven-development`
 - You stay in this session as the coordinator
 - Do NOT start working on tasks directly
 
-**If Parallel Session chosen:**
-Output exactly this, placeholders filled in. The `>` quote is part of the output. Print nothing else.
-
-```markdown
-Paste this into a NEW session opened in the worktree:
-
-> /superpowers-extended-cc:subagent-driven-development <plan path> - the plan author session "<this session's title>" is still running; on any ambiguity or design question, find it with ListAgents and ask it via SendMessage before guessing.
-```
-
-**If Parallel Session, inline chosen:** the same output, with `/superpowers-extended-cc:executing-plans` as the command.
-
-A bare "run executing-plans" prompt loses the consultation link — the new session cannot know its author exists unless the prompt names it. Then stay available for its questions.
+**If Native chosen:**
+Invoke the Skill tool: `superpowers-extended-cc:executing-plans` with the plan path
+- You implement every task yourself, in this session, with one whole-branch review at the end
+- Do NOT dispatch an implementer or reviewer per task
 </HARD-GATE>
 
 ---
@@ -441,10 +431,11 @@ See `skills/shared/task-format-reference.md` for the full metadata schema.
 
 Task B waits for task A only when B cannot be completed in a tree without A's commits: B's steps, tests or Verify step need code, files or behaviour that A adds, changes or removes. Plan order, a shared file, and text that only repeats what the plan already fixes are never reasons. A task with no such need has no `blockedBy`.
 
-Each implementer starts from a tree that holds only the finished tasks, and
-the executor dispatches, at once, every task whose `blockedBy` tasks are
-finished. An edge that is not a hard dependency makes the build wait for
-nothing.
+Under Subagent-Driven, each implementer starts from a tree that holds only
+the finished tasks, and the executor dispatches, at once, every task whose
+`blockedBy` tasks are finished. An edge that is not a hard dependency makes
+the build wait for nothing. Under Native, tasks run one at a time in plan
+order.
 
 After all tasks are created, set each task's `blockedBy` to the tasks it
 waits for:
@@ -505,7 +496,7 @@ If the plan is saved to `docs/superpowers/plans/K3.md`, the tasks file MUST be s
 }
 ```
 
-K3.3 has no `blockedBy`: it needs nothing from K3.1 or K3.2, so it runs beside them.
+K3.3 has no `blockedBy`: it needs nothing from K3.1 or K3.2, so under Subagent-Driven it runs beside them.
 
 Both the plan `.md` and `.tasks.json` must be co-located in `docs/superpowers/plans/`.
 

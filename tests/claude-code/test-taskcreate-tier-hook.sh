@@ -343,23 +343,6 @@ assert "native metadata invalid tier → block" "2" "$rc"
 assert_stderr_contains "shows invalid value" "experimental"
 echo ""
 
-echo "Test 22: routing file with parallelSession key present → other gate branches unaffected"
-# Regression pin: the optional parallelSession key (consumed by the
-# handoff-guard hook for the writing-plans menu) must not perturb this
-# hook's tier-fence decisions when present in the same routing file.
-PARALLELPROJ="$WORK/parallelsessionproject"
-mkdir -p "$PARALLELPROJ/docs/superpowers"
-cat > "$PARALLELPROJ/docs/superpowers/model-routing.json" <<'EOF'
-{"mechanical":"haiku","standard":"sonnet","frontier":"inherit","parallelSession":"executing-plans"}
-EOF
-INPUT=$(make_input "TaskCreate" "Bulk work" "$DESC_TIER_MECHANICAL" "$PARALLELPROJ")
-rc=$(run_hook "$INPUT")
-assert "fence with modelTier=mechanical, parallelSession key present → still allow" "0" "$rc"
-INPUT=$(make_input "TaskCreate" "Missing tier task" "$DESC_NO_TIER" "$PARALLELPROJ")
-rc=$(run_hook "$INPUT")
-assert "fence missing modelTier, parallelSession key present → still block" "2" "$rc"
-echo ""
-
 echo "Test 23: plan-shaped without fence OUTSIDE a plan flow -> allow"
 # Regression: numbered "Step N:" checklists created during ordinary work
 # (no writing-plans / executing-plans in the session) were blocked.

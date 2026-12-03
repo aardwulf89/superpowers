@@ -37,6 +37,8 @@ has   "$W" "Task B waits for task A only when B cannot be completed in a tree wi
 has   "$W" "Plan order, a shared file, and text that only repeats what the plan already fixes are never reasons."
 has   "$W" "\"subject\": \"K3.3: ...\""
 lacks "$W" "After all tasks created, set blockedBy relationships:"
+has   "$W" "Under Native, tasks run one at a time in plan"
+has   "$W" "so under Subagent-Driven it runs beside them."
 
 if ((failures)); then
   echo "FAIL: $failures of $checks plan-dependency text checks" >&2

@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: Use when executing an implementation plan as the implementer yourself in a separate session — your human partner chose "Parallel Session, inline" at the writing-plans handoff
+description: Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose "Native (this session)" at the writing-plans handoff
 ---
 
 ## CRITICAL CONSTRAINTS
@@ -31,16 +31,14 @@ record that survives your own forgetting.
 ledger and the tool results carry the record.
 
 **Continuous execution:** Do not pause to check in with your human partner
-between tasks. They chose a separate session to run the plan, not to answer
+between tasks. They chose inline execution to spend less, not to answer
 "should I continue?" after every task. Execute all tasks from the plan
 without stopping.
 
 **Rulings, not stalls.** Conflicts, ambiguities, plan defects — decide them.
 The spec is the binding authority, the plan is its argument, and your
-judgment settles what neither answers. When the plan author session is
-alive (see Consulting the Plan Author), ask it first and ledger its answer
-as the ruling. Record every decision in the ledger as
-`<plan id>: Ruling: <what you decided> — <why> — <what it costs if wrong>`
+judgment settles what neither answers. Record every decision in the ledger
+as `<plan id>: Ruling: <what you decided> — <why> — <what it costs if wrong>`
 (`Task <id>: Ruling: …` when it concerns one task), and keep
 going. Deviating from the plan without a ledgered ruling is a decision made
 in secret.
@@ -54,7 +52,7 @@ those, stop and ask.
 ## When to Use
 
 - You have a plan from superpowers-extended-cc:writing-plans and your human
-  partner chose "Parallel Session, inline" at the handoff. That choice gave up
+  partner chose "Native (this session)" at the handoff. That choice gave up
   superpowers-extended-cc:subagent-driven-development's per-task review
   loop — stay on this skill; do not switch to subagent-driven development.
 - Tasks are mostly independent — the same precondition as
@@ -63,14 +61,13 @@ those, stop and ask.
 A fully specified plan makes inline execution transcription plus testing:
 it runs well on a mid-tier session model, and the one place the most
 capable model earns its cost is the final review, which this skill
-dispatches separately.
+dispatches separately. Tell your human partner so when they choose inline.
 
-Inline execution over a long plan still works — the ledger is what makes
-it recoverable — but the last tasks get the least of you.
-
-## Consulting the Plan Author
-
-Once, at start: run ListAgents and check whether the plan-writing session is alive (the handoff prompt normally names it). If it is, note its name — on every ambiguity or design question during execution, ask IT via SendMessage before guessing and before interrupting your human partner, and ledger its answer as the ruling. If it is not listed, rule yourself as described in "Rulings, not stalls".
+Prefer superpowers-extended-cc:subagent-driven-development when your human
+partner wants a review gate on every task, or when the plan is long enough
+that its later tasks would run on a compacted context. Inline execution
+over a long plan still works — the ledger is what makes it recoverable —
+but the last tasks get the least of you.
 
 ## The Process
 
@@ -83,7 +80,7 @@ digraph process {
         "task-start: brief + BASE; read the brief; TaskUpdate in_progress" [shape=box];
         "Work the steps in order: TDD, run every verification, read every output" [shape=box];
         "Step output matches plan's Expected?" [shape=diamond];
-        "Plan wrong? Ask author or rule, and ledger. Code wrong? systematic-debugging" [shape=box];
+        "Plan wrong? Rule and ledger. Code wrong? systematic-debugging" [shape=box];
         "Commit as the plan's commit steps say" [shape=box];
         "Completion contract met?" [shape=diamond];
         "task-done: run tests, ledger the result; TaskUpdate completed + sync .tasks.json" [shape=box];
@@ -100,8 +97,8 @@ digraph process {
     "Setup: tasks, worktree, workspace + ledger, read plan + spec, pre-flight scan" -> "task-start: brief + BASE; read the brief; TaskUpdate in_progress";
     "task-start: brief + BASE; read the brief; TaskUpdate in_progress" -> "Work the steps in order: TDD, run every verification, read every output";
     "Work the steps in order: TDD, run every verification, read every output" -> "Step output matches plan's Expected?";
-    "Step output matches plan's Expected?" -> "Plan wrong? Ask author or rule, and ledger. Code wrong? systematic-debugging" [label="no"];
-    "Plan wrong? Ask author or rule, and ledger. Code wrong? systematic-debugging" -> "Work the steps in order: TDD, run every verification, read every output";
+    "Step output matches plan's Expected?" -> "Plan wrong? Rule and ledger. Code wrong? systematic-debugging" [label="no"];
+    "Plan wrong? Rule and ledger. Code wrong? systematic-debugging" -> "Work the steps in order: TDD, run every verification, read every output";
     "Step output matches plan's Expected?" -> "Commit as the plan's commit steps say" [label="yes, last step"];
     "Commit as the plan's commit steps say" -> "Completion contract met?";
     "Completion contract met?" -> "Work the steps in order: TDD, run every verification, read every output" [label="no - finish the task"];
@@ -246,8 +243,7 @@ what an earlier task produces, one ledger row — the two tasks, what one
 produces against what the other consumes, and what you found. Tasks that
 share nothing get no row; a plan whose tasks share nothing gets the single
 line `Pre-flight: no shared interfaces`. Rule on each conflict a row
-surfaces with the spec as the binding authority (asking the plan author
-first when it is alive), record the ruling beside its row (`<plan id>: Ruling: …`), and start
+surfaces with the spec as the binding authority, record the ruling beside its row (`<plan id>: Ruling: …`), and start
 the first task. Each task's own text is checked when you read its brief, not here.
 
 ## The Task Loop
@@ -286,8 +282,7 @@ read its output, and compare. Three outcomes:
   cause; never patch the symptom to make the step's output match.
 - **The plan is wrong** — a step contradicts the spec, an interface from an
   earlier task doesn't match what this task consumes, a command that
-  cannot work. Ask the plan author via SendMessage if it is alive;
-  otherwise rule on the smallest change that satisfies the spec. Ledger it
+  cannot work. Rule on the smallest change that satisfies the spec. Ledger it
   as `Task <id>: Ruling: <finding> — <what you decided and why>`, and
   continue. The ruling is carried, not remembered: later tasks that touch
   the same interface read it from the ledger.
@@ -438,10 +433,10 @@ the issues that the plan's spec records.
 | "I remember what Task <id> says" | You remember a summary. The brief has the exact values. Read it. |
 | "The plan's code is right, skip watching the test fail" | A test you never saw fail proves nothing. It is one step. Run it. |
 | "I'll run the full suite at the end instead of per step" | Per-step runs are how you learn which step broke it. The end-of-task run is the contract, not a substitute. |
-| "The plan is wrong here, I'll just do the right thing" | Ask the plan author if it is alive, then do the right thing and ledger the ruling. Unledgered deviation is a decision made in secret. |
+| "The plan is wrong here, I'll just do the right thing" | Do the right thing and ledger the ruling. Unledgered deviation is a decision made in secret. |
 | "I'll write the ledger lines after a few tasks" | Compaction does not wait for a convenient moment. One line per task, in the same message as the commit. |
 | "I'll sync .tasks.json at the end" | A session that dies mid-plan resumes from `.tasks.json`. Sync after every status change. |
-| "Let me check in before the next task" | They chose a separate session so the plan would run. Progress prompts spend their time instead. Only the four stops stop you. |
+| "Let me check in before the next task" | They chose inline to spend less. Progress prompts spend their time instead. Only the four stops stop you. |
 | "I read my own diff carefully; the final reviewer is redundant" | Same author, same blind spots. The reviewer is the only fresh context this run buys. |
 | "Tests should pass, the change was trivial" | "Should" is not evidence. The contract requires the command and its output. |
 | "Subagents are slow and expensive, I'll skip the final review too" | Inline already removed the per-task reviewers. One review of the whole branch is the floor, not the ceiling. |

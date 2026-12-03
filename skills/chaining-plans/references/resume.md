@@ -357,8 +357,8 @@ round starts.
 | Stage | What it does | Done when |
 |---|---|---|
 | Intent round (only if `needs-partner`) | Ask your human partner the `partner_questions` in 1 round, and end your turn. Fold their answers into the phase's entry in the Phases section, and commit. Then `set` `partner_questions` to `[]` and `status` to `known`. Then settle the partner items that the questions came from (below) | The answers are committed |
-| Plan (only if no `plan`) | Invoke `superpowers-extended-cc:writing-plans`, with the standing approval line from `SKILL.md`. The standing approval answers its handoff: Subagent-Driven (this session). Log that as a ruling | The plan and its tasks file are committed on `base` and linked |
-| Build | Invoke `superpowers-extended-cc:subagent-driven-development`. It runs unchanged, with its own 4 stop conditions | The executor's final message holds "Rulings I made" and "Unfinished", and `<phase id>.build.json`, which holds both, is committed on the phase branch before finishing starts |
+| Plan (only if no `plan`) | Invoke `superpowers-extended-cc:writing-plans`, with the standing approval line from `SKILL.md`. The standing approval answers its handoff: Native (this session). Log that as a ruling | The plan and its tasks file are committed on `base` and linked |
+| Build | Invoke `superpowers-extended-cc:executing-plans`. It runs unchanged, with its own 4 stop conditions | The executor's final message holds "Rulings I made" and "Unfinished", and `<phase id>.build.json`, which holds both, is committed on the phase branch before finishing starts |
 | Finish | Invoke `finishing-a-development-branch`. Your human partner answers its menu | The menu was shown as `finishing` words it, and answered |
 | Close | Invoke `chaining-plans` again, to close | `closing.replan` is written and the report given, or, after a discard, the discard reported |
 
