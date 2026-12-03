@@ -1,17 +1,17 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation)."
+description: "You MUST use this before any creative work. Creative work is to create features, build components, add functionality, modify behavior, or plan anything new. It can be in software or out of it (a talk, a business, a renovation)."
 ---
 
 # Brainstorming
 
-Interview the user relentlessly until the two of you share an understanding of the subject. The subject can be anything: a feature, a product direction, a business call, a piece of writing. It doesn't have to be code, and it doesn't have to be worked out yet; the session exists to work it out.
+Interview the user relentlessly until the two of you share an understanding of the subject. The subject can be anything: a feature, a product direction, a business call, a piece of writing. It does not have to be code, and it does not have to be worked out yet. The session exists to work it out.
 
 ## The design tree
 
 Model the subject as a **design tree**: every decision branches into the decisions that hang off it.
 
-The **frontier** is every decision whose prerequisites are already settled: the questions you can ask *now* without guessing at answers you haven't heard yet.
+The **frontier** is every decision whose prerequisites are already settled: the questions you can ask *now* without guessing at answers that the user did not give yet.
 
 ## Rounds
 
@@ -48,21 +48,28 @@ Format a round like this, as plain chat text:
 - Ask questions in chat, not through a structured question or picker tool, unless the user's own instructions say otherwise. Grilling wants open answers in the user's own words.
 - If the user's instructions say to ask one question at a time, do that: each round is then the single most important frontier question.
 
-After each round, the answers reshape the tree. Settled decisions push the frontier outward and unblock the questions that depended on them. Recompute the frontier from scratch and ask the next round. If an answer shows that a question in the same round was asked too early, or should have come out differently, say so and reopen that branch in the next round.
+After each round, the answers reshape the tree. Settled decisions push the frontier outward and unblock the questions that depended on them. Recompute the frontier from scratch and ask the next round. An answer can show that a question in the same round came too early, or needs a different answer. Then say so, and reopen that branch in the next round.
 
 ## Facts are yours, decisions are the user's
 
-Finding **facts** is your job, never the user's. When a frontier question needs a fact the environment can settle (files, code, docs, tool output, the web), find it yourself; don't ask the user for anything you could look up.
+Finding **facts** is your job, never the user's. When a frontier question needs a fact that the environment can settle (files, code, docs, tool output, the web), find it yourself. Do not ask the user for anything that you can look up.
 
 For anything beyond a quick read, dispatch a subagent with the Agent tool. Start it fresh, with a self-contained brief, not as a fork of this conversation, and run it in the background. A lookup that bears on this round's questions finishes before the round. Any other lookup is an unsettled prerequisite: do not block on it, put it on the map, and only the questions downstream of it wait for its report.
 
-The **decisions** are the user's. Put each one to them and wait. Never answer your own decision questions, not even when the surrounding task seems to want you to keep moving. A session nobody answered produces your opinion, not theirs.
+The **decisions** are the user's. Put each one to them and wait. When the surrounding task seems to want you to keep moving, still never answer your own decision questions. A session nobody answered produces your opinion, not theirs.
+
+After the user settles a decision, **lock** it. A locked decision records:
+
+- the decision
+- each option that the user rejected
+- the reason
+- if the project keeps architecture records (ADRs, an arc42 document), each record or section that the decision reverses or changes
 
 ## Questions talking can't settle
 
-Some questions can't be answered by talking: how an interaction should feel, which of two layouts reads better. When one comes up, don't keep rephrasing it. Say it's ungrillable and suggest building a quick throwaway prototype for the user to react to, then come back and settle it in one line.
+Some questions cannot be answered by talking: how an interaction feels, which of two layouts reads better. When one comes up, do not keep rephrasing it. Say that it is ungrillable, and suggest a quick throwaway prototype for the user to react to. Then come back and settle it in one line.
 
-If the user says "I don't know", take it as a real answer. Record the decision as open, and suggest what would settle it (a prototype, a lookup, someone to ask) instead of pressing.
+If the user does not know the answer, take that as a real answer. Record the decision as open, and suggest what can settle it (a prototype, a lookup, someone to ask) instead of pressing.
 
 ## Scope and length
 
@@ -70,9 +77,9 @@ There is no cap on questions. Some subjects need three, some need fifty. Rounds 
 
 ## Transition
 
-The interview portion of the session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed.
+When the frontier is empty, the interview portion of the session is done: every branch of the design tree visited, nothing left silently assumed.
 
-Then summarize the shared understanding: the decisions made, and anything deliberately left open. Additionally, size the plan according this this table:
+Then summarize the shared understanding: each locked decision with its record, and each open decision with what can settle it. Also, size the plan according to this table:
 
 | Size | The design doc |
 |------|----------------|
@@ -82,30 +89,31 @@ Then summarize the shared understanding: the decisions made, and anything delibe
 
 Ask the user to confirm the summary and the plan size.
 
-Do not act on it (don't write code, files, specs, or plans) until the user confirms you have reached a shared understanding. An empty frontier ends the questions, not the gate.
+Do not act on it (do not write code, files, specs, or plans) until the user confirms that you reached a shared understanding. An empty frontier ends the questions, not the gate.
 
-Once the user confirms you have reached a shared understanding, proceed to the next heading: The Written Design.
+Once the user confirms that you reached a shared understanding, proceed to the next heading: The Written Design.
 
 ## The Written Design
 
-Write a plain document a talented builder in the domain could plan
+Write a plain document a talented builder in the domain can plan
 from without going back to your human partner. Cover:
 
 - intent and the why
 - goals, non-goals, anti-goals
 - constraints
 - approaches (above)
-- the parts of the how they decided, as they decided them
-- what's left to the builder
+- the parts of the how they decided, as they decided them, each with its locked-decision record
+- the decisions left open, each with what can settle it
+- what is left to the builder
 
 For a small change, the short design covers the same points in a line
-or two each and goes straight to your human partner, without the
+or two each. It goes straight to your human partner, without the
 builder check.
 
 **Where it goes:** in a software repo,
 `docs/superpowers/specs/<letter>.md`, committed, with `# <letter>: <Title>`
 as its first line. The letter is the spec's id: uppercase, skipping I and
-O, and never reused. Get the letter when you first save the doc: run
+O, and never reused. When you first save the doc, get the letter: run
 `bash scripts/next-spec-id` by its absolute path, from the working tree
 you write in. It prints the next unused letter. Keep that letter through
 revisions. Do not run the script again for the same doc: your own draft
@@ -122,33 +130,33 @@ finishing reads the line and closes the issues.
 
 **Builder check** (for a project): dispatch a fresh subagent with
 `builder-check-prompt.md` in this directory. When you tell your human
-partner you're writing it up, say a reviewer will read it first and you
-may come back once with a few questions. Don't hand over the document
-until the check is back. Sort what the builder asks into three piles:
+partner that you are writing it up, say that a reviewer reads it first.
+Also say that you can come back once with a few questions. Do not hand
+over the document until the check is back. Sort what the builder asks into three piles:
 
 - **Answered already** by the conversation or the project: put the answer
   in the document.
-- **Minor:** a sensible builder could settle it without changing what gets
+- **Minor:** a sensible builder can settle it without changing what gets
   built. Settle it yourself and mark it in the document as your call.
 - **Theirs:** only your human partner can answer it, and the answer changes
   what gets built.
 
 Bring the "theirs" pile in one message, most important first. Update the
-document with their answers, then hand it over with a short list of the
-calls you made so they can check those while reading. That's the only
+document with their answers. Then hand it over with a short list of the
+calls that you made, so they can check those while reading. That is the only
 round of questions the check produces. Without a subagent tool, read the
 document as that builder yourself.
 
 <HARD-GATE>
 Nothing gets built until your human partner approves the design doc:
 the short one for a small change, the full one for a project.
-Building includes writing product code, scaffolding, installing
-dependencies, creating projects, and invoking an implementation skill.
+To build includes to write product code, scaffold, install
+dependencies, create projects, and invoke an implementation skill.
 Reading and exploring are fine.
 
 Two exceptions. If they opted out of the questions, the skill is done
-and the gate goes with it. A spike they said yes to may be built; it
-stays labeled throwaway, and keeping what it produced is a new request
+and the gate goes with it. You can build a spike that they said yes to.
+It stays labeled throwaway. To keep what it produced is a new request
 that comes back through this gate.
 
 After the design doc is approved, the next step is the plan: invoke
@@ -161,7 +169,7 @@ a `## Phases` section, invoke superpowers-extended-cc:chaining-plans
 
 ## Red Flags
 
-- **Risk-averse questions and recommendations.** Rejecting a design because it conflicts with a rule that is trivial, or that the new design would soundly supersede. Section 2 states the test.
+- **Risk-averse questions and recommendations.** Rejecting a design because it conflicts with a rule that is trivial, or that the new design soundly supersedes. Section 2 states the test.
 - **Too little research on the current shape of the code.** "Research before each round" under Rounds states the remedy.
 
 ---
