@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work. Creative work is to create features, build components, add functionality, modify behavior, or plan anything new. It can be in software or out of it (a talk, a business, a renovation)."
+description: "Use before any creative work: to create features, build components, add functionality, modify behavior, or plan anything new. It applies in software and out of it (a talk, a business, a renovation)."
 ---
 
 # Brainstorming
@@ -101,7 +101,6 @@ from without going back to your human partner. Cover:
 - intent and the why
 - goals, non-goals, anti-goals
 - constraints
-- approaches (above)
 - the parts of the how they decided, as they decided them, each with its locked-decision record
 - the decisions left open, each with what can settle it
 - what is left to the builder
@@ -169,7 +168,7 @@ a `## Phases` section, invoke superpowers-extended-cc:chaining-plans
 
 ## Red Flags
 
-- **Risk-averse questions and recommendations.** Rejecting a design because it conflicts with a rule that is trivial, or that the new design soundly supersedes. Section 2 states the test.
+- **Risk-averse questions and recommendations.** Rejecting a design because it conflicts with a rule that is trivial, or that the new design soundly supersedes. The test: a conflict with a rule, a convention or an architecture record is never by itself a reason to reject a design. A rejection needs a second, principled reason.
 - **Too little research on the current shape of the code.** "Research before each round" under Rounds states the remedy.
 
 ---
