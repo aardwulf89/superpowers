@@ -3,7 +3,8 @@
 Part of superpowers-extended-cc:executing-plans. The final whole-branch
 review's fix pass is done.
 
-Every `minor (deferred)` line in the ledger is still open work. A finding
+Every `minor (deferred)` or `decision (deferred)` line in the ledger is
+still open work. A finding
 sorted to Minor is deferred, not closed.
 
 Work through the deferred minors yourself, in ONE pass. You are the
@@ -39,7 +40,8 @@ shows each recorded limit, and the suite run already shows that nothing
 broke.
 
 If a fix needs a decision that only your human partner can make, do not
-guess. Leave that finding open, with the question.
+guess. Leave that finding open, with the question. A `decision (deferred)`
+line is one: its code stays as built.
 
 **After the round,** append to the ledger:
 `Deferred findings: round 1/1 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`

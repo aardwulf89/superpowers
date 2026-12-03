@@ -47,7 +47,9 @@ Four things stop you, and only these: an irreversible or destructive
 operation; a security-sensitive action; a side effect outside this worktree
 that norms say you ask about first (a merge, a push to a shared branch, a
 publish); and a plan so broken that every path forward is a guess. For
-those, stop and ask.
+those, stop and ask. Anything else you would ask, even where the plan says
+stop: build the principled answer, commit it, ledger
+`Task <id>: decision (deferred): <question> — built: <answer> — <why>`.
 
 ## When to Use
 
@@ -282,7 +284,7 @@ read its output, and compare. Three outcomes:
   cause; never patch the symptom to make the step's output match.
 - **The plan is wrong** — a step contradicts the spec, an interface from an
   earlier task doesn't match what this task consumes, a command that
-  cannot work. Rule on the smallest change that satisfies the spec. Ledger it
+  cannot work. Rule on the principled change that satisfies the spec. Ledger it
   as `Task <id>: Ruling: <finding> — <what you decided and why>`, and
   continue. The ruling is carried, not remembered: later tasks that touch
   the same interface read it from the ledger.
