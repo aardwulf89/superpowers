@@ -44,7 +44,7 @@ Format a round like this, as plain chat text:
 ```
 
 - Word each question so "yes" accepts your recommended answer. The arguments for the other options are real arguments, but the recommendation must never argue against the question as worded.
-- Number questions across the whole session, never per round: the first round asks Q1 and Q2, the next asks Q3 and Q4. A question reopened later keeps its number. The user answers by number ("3 yes, 4 the second option").
+- Number questions across the whole session, never per round: the first round asks Q1 and Q2, the next asks Q3 and Q4. Never reuse a number, even for a question that was dropped. A question reopened later keeps its number. The user answers by number ("3 yes, 4 the second option").
 - Ask questions in chat, not through a structured question or picker tool, unless the user's own instructions say otherwise. Grilling wants open answers in the user's own words.
 - If the user's instructions say to ask one question at a time, do that: each round is then the single most important frontier question.
 
