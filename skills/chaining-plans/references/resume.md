@@ -219,10 +219,11 @@ to lose a needed change.
 **Read the items.** For every phase, a dropped one included, run
 `record.py get REC <phase id> closing.unfinished`. A partner item is an
 `unfinished` line that starts with `Partner item: `. It is open if it
-ends in none of the 5 suffixes of `references/record.md`:
+ends in none of the suffixes of `references/record.md`:
 `[settled: <phase id>]`, `[dropped]`, `[carried]`,
-`[adopted by <phase id>]`, `[approved]`. An `[approved]` item is not
-open, and its work is still pending.
+`[adopted by <phase id>]`, `[approved]`. An `[approved]` item
+is not asked again, but its work is still pending, so `pick` still counts
+it.
 
 Read the unowned lines of every closed phase too (`references/record.md`
 says which lines are unowned). Before you write any disposition, sort
@@ -272,6 +273,10 @@ route:
   - A Now item that needs a Phase item's work joins that phase.
   - Phase items that touch the same code or the same purpose share 1
     phase. Never make a phase per item by default.
+  - An item asked in a later round may join a new phase
+    that an earlier round added and that is still `not-started`: its
+    route is that phase. Add the item to the phase's umbrella entry, and
+    give it `[adopted by <that phase id>]` at "The new phases".
 
 ### The list
 

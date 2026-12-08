@@ -73,6 +73,13 @@ has $R/resume.md "git log <base> -F --grep='End-round-item: "
 has $R/resume.md 'If this session ran no round, give only the first line'
 has $R/record.md 'except the entry of an add'
 has skills/brainstorming/references/several-plans.md 'adopt it with "no" as its answer'
+# Q1 deferred findings: one meaning of "open"; the close's ending names
+# assent; a held item can join a new phase that is not started.
+has $R/resume.md 'is not asked again'
+lacks $R/resume.md 'An `[approved]` item is not open'
+has $R/close.md 'Their assent ends with the request to clear'
+lacks $R/close.md 'An answer that adds a phase ends with the request to'
+has $R/resume.md 'that an earlier round added and that is still `not-started`'
 for s in "Effort <id>'s end round is done." 'items <n>, <n>' 'Phase K9, with item 4'; do
   lacks $R/resume.md "$s"
 done

@@ -384,9 +384,9 @@ In this order:
   superpowers-extended-cc:chaining-plans to continue the effort."). Do not
   start another phase in this session. If item 4 ran the end of the
   effort, its end round or its last message replaces the request to
-  clear. This session then takes your human partner's answers as that
-  section says. An answer that adds a phase ends with the request to
-  clear, not with a pick.
+  clear. This session then takes your human partner's assent to the list
+  as that section says. Their assent ends with the request to clear, not
+  with a pick, when the round adds a phase.
 - **From Resume's settle step:** leave out item 4 of the report. Do not
   ask for a clear. Go back to Resume's settle step, and continue with the
   action of the row. For a `finished-unclosed` phase, its missed git ops

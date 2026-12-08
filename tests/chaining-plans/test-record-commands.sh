@@ -213,6 +213,10 @@ write_rec "$TMP/pad.json" "$(phase K4 dropped open '[]' '["Partner item: x. Defa
 check "pick: an [approved] item in a dropped phase stays open" items "$(run_pick "$TMP/pad.json")"
 write_rec "$TMP/pam.json" "$(phase K1 known closed '[]' '["Partner item: was it [approved] before? Default: as is. [dropped]"]')"
 check "pick: [approved] that is not at the end does not count" none "$(run_pick "$TMP/pam.json")"
+write_rec "$TMP/pao.json" "$(phase K1 known closed '[]' '["Partner item: was it [approved] before? Default: as is."]')"
+check "pick: a mid-line [approved] with no suffix leaves the item open" items "$(run_pick "$TMP/pao.json")"
+out=$(python3 -c "import sys; sys.path.insert(0, '$(dirname "$SCRIPT")'); import record; print(record.disposition('Partner item: was it [approved] before? Default: as is.'))")
+check "disposition: a mid-line [approved] is no suffix" None "$out"
 out=$(python3 -c "import sys; sys.path.insert(0, '$(dirname "$SCRIPT")'); import record; print(record.disposition('Partner item: x [approved]'))")
 check "disposition reads approved" approved "$out"
 write_rec "$TMP/pd.json" "$(phase K4 dropped open '[]' '["Partner item: x. Default: as is."]')"
