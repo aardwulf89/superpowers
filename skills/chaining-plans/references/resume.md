@@ -189,7 +189,7 @@ Run `record.py pick`. It prints 1 of these:
 - **`none`:** every phase is done or dropped, and every partner item has
   a disposition. Give the last message of step 5, and stop.
 - **`items`:** every phase is done or dropped, and some partner item is
-  open. Go to step 5.
+  open or `[approved]`. Go to step 5.
 - **`blocked:<id>`:** report what blocks that phase: each of its
   `depends_on`, with its `phase-state`. A `dropped` dependency will
   never be done. Stop. Your human partner decides.
@@ -204,15 +204,22 @@ Run `record.py pick`. It prints 1 of these:
 ## 5. The end of the effort
 
 Every phase is done or dropped. The effort is closed out only when every
-partner item has a disposition, none is `[carried]`, and no work line is
-unowned. Only your human partner gives a disposition.
+partner item has a disposition, none is `[carried]` or `[approved]`, and
+no work line is unowned. The end round recommends an answer and a route
+for each open item, and asks your human partner in 1 round. Their assent
+approves the list. Then this session does every item it can, and puts the
+rest into new phases. It is better to do an item wrong and revert it than
+to lose a needed change.
+
+### Collect
 
 **Read the items.** For every phase, a dropped one included, run
 `record.py get REC <phase id> closing.unfinished`. A partner item is an
 `unfinished` line that starts with `Partner item: `. It is open if it
-ends in none of the 4 suffixes of `references/record.md`:
+ends in none of the 5 suffixes of `references/record.md`:
 `[settled: <phase id>]`, `[dropped]`, `[carried]`,
-`[adopted by <phase id>]`.
+`[adopted by <phase id>]`, `[approved]`. An `[approved]` item is not
+open, and its work is still pending.
 
 Read the unowned lines of every closed phase too (`references/record.md`
 says which lines are unowned). Before you write any disposition, sort
@@ -226,85 +233,197 @@ each one as the close does:
   item 2).
 
 Write each rewrite or drop by its text, with `record.py set-closing-key
-REC <phase id> unfinished edit`, as under "The answers". From then on a
-partner item is like the others: the round shows it, and its suffix
+REC <phase id> unfinished edit`, as under "Write the approval". From then
+on a partner item is like the others: the round shows it, and its suffix
 closes it.
 
-### The end round (`items`)
+**`[approved]` items come first.** Your human partner assented to them in
+an earlier session. Their answer and their route are in the "Decided:"
+line of the raising phase's entry. Do The Now items, Revise learned and
+The new phases for them, and ask nothing. Then, if any item is still
+open, go on at Recommend, against the `base` that the work left.
 
-- **A disposition that your human partner already gave,** in the request
-  or earlier in this session, is their answer to that item. Apply it as
-  below. Do not ask it again.
-- **Ask for the rest in 1 round.** Show every open item, with its phase,
-  its options and its interim default. Ask for a disposition of each:
-  settle it (with the answer), drop it, or carry it past this effort.
-  Then end your turn. The message starts:
+### Recommend
 
-  ```
-  Effort <id>'s phases are all done, but the effort is not closed out: <n> items need your disposition.
-  ```
+Check each open item against `base`. Give it an answer, and exactly 1
+route:
 
-  For 1 item, write `1 item needs`.
+| Route | When | Work |
+|---|---|---|
+| **Record** | A decision that needs no work: the answer matches what was built | None |
+| **Now** | Work this session can land as 1 coherent change, with the project's gates passing, with no plan of its own | In this session |
+| **Phase** | Work that needs a plan: several tasks, or design that needs exploring first | A new phase |
+| **Drop** | The item is moot, with evidence: done in a commit (name it), superseded, or the code it names is gone | None |
 
-- **Only your human partner's words decide a disposition.** Haste is not
-  a disposition: "wrap it up", "finish the effort" or "I'm in a hurry"
-  settles, drops and carries nothing. Ask the round anyway. Never pick a
-  disposition for them, not even the interim default.
+- **A decision whose answer differs from the interim default** that phases
+  followed is work: undo or redo what was built on the default. Route it
+  Now or Phase.
+- **Never recommend Drop on the item's worth.** An item that should not
+  be done is a Record, with "no" as its answer. Drop is for moot items
+  only.
+- **Never recommend carry.**
+- **Always recommend.** An item you can judge only weakly still gets an
+  answer, marked low confidence.
+- **Find the items that touch each other:**
+  - Items that conflict become 1 entry, with 1 combined recommendation.
+  - A Now item that needs a Phase item's work joins that phase.
+  - Phase items that touch the same code or the same purpose share 1
+    phase. Never make a phase per item by default.
 
-### The answers
+### The list
 
-- **Settle:** fold the answer into the "Decided:" line of the raising
-  phase's entry in the Phases section. Commit it on `base`, in the main
-  checkout (`docs(<phase id>): answer a partner item`). The line's
-  suffix is `[settled: <raising phase id>]`.
-- **Drop:** the suffix is `[dropped]`. **Carry:** the suffix is
-  `[carried]`.
-- **Write the suffixes** per phase:
-  1. Read `record.py get REC <phase id> closing.unfinished` fresh.
-  2. Write a value file with 1 `[old, new]` pair per line:
-     `{"edit": [["<line>", "<line> <suffix>"]]}`. Copy each line exactly
-     as read, and add its suffix at the very end, after 1 space.
-  3. Run `record.py set-closing-key REC <phase id> unfinished edit
-     --value-file <path>`.
-- **An answer that calls for work** is a settle: fold it into the
-  raising phase's "Decided:" line at once, as above. Only once the work
-  is placed, give the item's line `[settled: <raising phase id>]`.
-  Then size the work. Only the end round has this path: the close and
-  the Intent round do not. The size test: the work touches
-  at most a few lines of one or two files, needs no design decision, and
-  needs no new test.
-  - **Plainly small:** do it now, in this session, on `base` in the main
-    checkout. Run the project's gates with the commit. Put the raising
-    phase's id in the subject (`docs(U5): …` or `fix(U5): …`). After the
-    commit lands, write the item's `[settled: <raising phase id>]`
-    as above. This is the 1 exception to Build's "Never implement on
-    `base`": your human partner's answer authorizes it, not the standing
-    approval.
-  - **In doubt about the size:** ask your human partner in the next
-    round, with the other open items.
-  - **It cannot land cleanly** (a gate fails and the fix leaves the size
-    test): stop and report it to your human partner. Do not add a phase
-    on your own. Write no `[settled: …]`: the item stays open, so the
-    work is not lost.
-  - **Larger:** add a phase for the work, as a re-plan that your human
-    partner directs. Follow the rules under `set-phases` in
-    `references/record.md`. The new phase's Phases entry carries the
-    work. Commit the Phases section to match, on `base`. Then write the
-    item's `[settled: <raising phase id>]`, as above. Then pick again
-    (step 4).
-- **If items are still open** after the answers, ask for those in a new
-  round, as above.
-- **If no item is open,** give the last message.
+Show every entry in 1 message, and end your turn. Put the low-confidence
+entries first. Each entry shows its number, its raising phase, what is
+open, the recommended answer and route, and for a Drop the evidence:
+
+```
+Effort <id>'s phases are all done. <n> items are left, and this is what I recommend:
+
+1. [K3] (low confidence) Pressure-test skill edits? → Yes. Now: test the 4 skill edits made since K3.
+2. [K5] Rename the --fast flag → Phase K9, with item 4: it touches every caller.
+3. [K2] Cache the index? → Drop: done in K4 (commit abc1234).
+...
+Assent and I'll do all of it; or correct any item by its number.
+```
+
+For 1 item, write `1 item is left`. Take the answer this way:
+
+- **Assent, in any words, approves the list.** No particular word is
+  needed.
+- **A reply that corrects single items,** and does not object to the
+  rest, approves the rest, with the corrections in place.
+- **A reply that holds single items back** ("let me think about 3")
+  approves the rest. The held items stay open, with no suffix. The
+  approved items go ahead. Then ask about the held items in a new round,
+  against the `base` that the work left.
+- **A question, or an objection to the list as a whole,** gets an answer
+  and a revised list. No work starts.
+- **An assent given before the list existed** ("do whatever you
+  recommend"), in the request or earlier in this session, counts. Do not
+  ask the round. The list still goes into the last message.
+- **Your human partner may still say to leave an item for later.** Their
+  words win: the item gets `[carried]`. Never offer it.
+
+### Write the approval
+
+Before any work, in 1 commit on `base`, in the main checkout
+(`docs(<effort id>): end-round answers`):
+
+- Write each answer and its route into the "Decided:" line of its raising
+  phase's entry in the Phases section.
+- A Record item gets `[settled: <raising phase id>]`.
+- A Drop item gets `[dropped]`.
+- A Now or Phase item gets `[approved]`.
+- An item your human partner said to leave for later gets `[carried]`.
+
+Write the suffixes per phase:
+1. Read `record.py get REC <phase id> closing.unfinished` fresh.
+2. Write a value file with 1 `[old, new]` pair per line:
+   `{"edit": [["<line>", "<line> <suffix>"]]}`. Copy each line exactly
+   as read, and add its suffix at the very end, after 1 space. To change
+   a suffix, the new line has the new suffix in place of the old one.
+3. Run `record.py set-closing-key REC <phase id> unfinished edit
+   --value-file <path>`.
+
+A session cut off after this commit loses nothing. The next Resume
+reaches the end round, finds the `[approved]` items, and does them
+without asking.
+
+### The Now items
+
+Do them in dependency order, each on `base` in the main checkout. This is
+the 1 exception to Build's "Never implement on `base`":
+your human partner's assent authorizes it, not the standing approval.
+For each item:
+
+1. **Check that it is not done already.** Look for its trailer in
+   `git log <base>`. If a commit has it, a session was cut off after the
+   work: go to step 4.
+2. Do the work. Run the project's gates.
+3. Commit it, with the raising phase's id in the subject (`fix(K3): …`
+   or `docs(K3): …`), and this trailer:
+   `End-round-item: <effort id> <raising phase id> <the item's line, up to its suffix>`.
+4. Change the item's suffix from `[approved]` to
+   `[settled: <raising phase id>]`, as under "Write the approval". Commit
+   the record (`docs(<effort id>): record`).
+
+- **The work and the record are 2 commits,** so that `git revert` of the
+  work leaves the record alone. A reverted item stays settled: your human
+  partner reverted it on purpose.
+- **Rulings the work makes** go to the raising phase's `rulings`, with
+  `record.py set-closing-key REC <raising phase id> rulings append`.
+- **An item that fails** (its gates stay red, or it grows past 1
+  coherent change): revert its uncommitted changes, and reroute it to
+  Phase, with what the attempt learned. Rewrite its route in the
+  "Decided:" line to Phase, and commit that, so that a cut-off before The
+  new phases does not try it again as Now. It keeps `[approved]`. Say so
+  in the last message. Ask nothing.
+- **A cut-off mid-item** leaves a dirty tree. The next Resume stops on it
+  at step 2, as for any dirty tree: it cannot tell this session's
+  leftovers from your human partner's own work. Once they clear the
+  files, the next Resume goes on here, and asks nothing about the item.
+- **No review subagent** for Now work: the last message is the review,
+  and every item is 1 `git revert` away.
+- **No push.** The next git ops pushes `base`.
+
+### Revise learned
+
+Run `close.md` step 1a over every done phase's `learned`, and over the
+effort's `learned`, against `base` as the Now commits left it. The new
+phases' Plan stages read these lines.
+
+### The new phases
+
+Write them last. The Now work is done, so each new phase's entry
+describes the work that is left, on the `base` that exists now. From
+then on, each close re-plans them as usual.
+
+- **Make each phase** by the rule **An add** under `set-phases` in
+  `references/record.md`: its id, its place, its nine keys. Then run
+  `record.py set-phases`.
+- **Its umbrella entry:** a Phases entry under its id, with Purpose and
+  Limits from its items, and its items' answers in "Decided:". Its first
+  line names the items it carries:
+  `From the end round: <raising phase id> items <n>, <n>`.
+- **Each of its items** changes its suffix from `[approved]` to
+  `[adopted by <new phase id>]`, as under "Write the approval".
+- **Commit** the record and the umbrella together on `base`, in the main
+  checkout (`docs(<effort id>): new phases`).
 
 ### The last message
 
-Count the lines of every phase: the `[carried]` ones, the `[settled: …]`
-ones and the `[dropped]` ones. The message starts with 1 of 2 first
-lines, word for word, with `<id>` and `<n>` filled in. For 1 carried
-item, write its lines in the singular: `1 item stays open`, `It is`,
-`show it`.
+Map every item of the round, so that each can be undone on its own:
 
-- **Some line is `[carried]`:**
+```
+Effort <id>'s end round is done. Each line can be undone on its own.
+
+Done now:
+1. [K3] Pressure-tested the 4 skill edits: commit def5678 (git revert def5678)
+Recorded:
+5. [K4] Keep the YAML format: in K4's Decided line
+New phases:
+2, 4. [K5, K6] K9: rename the --fast flag. Rerouted from Now: item 6 (red gate in tests/foo).
+Dropped:
+3. [K2] Cache the index: done in K4 (commit abc1234)
+```
+
+Items held back are not in it: ask them in their new round first. The
+message then starts with 1 of 3 first lines, word for word, with `<id>`
+and `<n>` filled in:
+
+- **A phase was added:**
+
+  ```
+  Effort <id> is not closed out: <n> new phases carry the remaining work.
+  ```
+
+  For 1 phase, write `1 new phase carries`. If some item is `[carried]`,
+  list the carried items next, under `Carried:`, as in the message
+  below. Then ask your human partner to clear the session and invoke the
+  skill in a new one, as the close's ending does. A phase added wins over
+  a carried item: the effort is not finished.
+
+- **No phase was added, and some item is `[carried]`:**
 
   ```
   Effort <id> is finished, but NOT closed out: <n> items stay open, carried past this effort.
@@ -314,18 +433,22 @@ item, write its lines in the singular: `1 item stays open`, `It is`,
   Carried:
   1. [<phase id>] <the item, with its interim default>
   2. ...
-  Settled: <n> (answers in the umbrella, section Phases). Dropped: <n>.
   ```
 
-  List every carried item.
+  List every carried item. For 1 carried item, write its lines in the
+  singular: `1 item stays open`, `It is`, `show it`.
 
-- **No line is `[carried]`:**
+- **No phase was added, and no item is `[carried]`:**
 
   ```
   Effort <id> is closed out: every phase is done or dropped, and no item is open.
   ```
 
 When an item is carried, never call the effort closed out.
+
+The new phases run through Plan, Build, Finish and Close like any phase.
+The partner items they raise reach the next end round. The effort is
+closed out after a round that adds no phase and leaves no item open.
 
 ## 6. Run the stages straight through to the merge menu
 
@@ -404,7 +527,7 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   - `closing.learned` of every done phase, above all the phases in this
     phase's `waits_on` (`record.py get REC <phase id> closing.learned`);
   - the open partner items of every phase, a dropped one included
-    (step 5, "Read the items", says which items are open);
+    (step 5, "Collect", says which items are open);
   - the code on `base`.
 
   A line of either `learned` overrides a stale Proposed line.
@@ -449,8 +572,8 @@ rulings go in `<phase id>.build.json` instead (Build, below).
   executor. If a branch of that name exists already, it has no commits of
   its own (else `phase-state` reads `anomaly`): check it out and
   continue. Never implement on `base`. The 1 exception is the end
-  round's small work (step 5, "The answers"): your human partner's answer
-  authorizes it, not the standing approval.
+  round's Now work (step 5, "The Now items"): your human partner's assent
+  to the list authorizes it, not the standing approval.
 - **In place, for a `cut-off` phase:** its branch is checked out
   already. Re-invoke the executor there, with no `checkout -b`.
 - **In a worktree, for a `not-started` phase:** the executor's setup

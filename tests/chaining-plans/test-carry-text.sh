@@ -51,7 +51,18 @@ has $R/close.md '## 5. The end of the effort'
 has skills/chaining-plans/SKILL.md 'Partner item'
 
 # An end-round answer that calls for work settles its item first.
-has $R/resume.md '**An answer that calls for work** is a settle'
+# Q1.3: the end round recommends, takes assent, and works every item.
+for s in '### Collect' '### Recommend' '### The list' '### Write the approval' \
+  '### The Now items' '### Revise learned' '### The new phases' '### The last message' \
+  '| **Now** |' 'Never recommend carry.' "Never recommend Drop on the item's worth." \
+  'Assent, in any words, approves the list.' 'holds single items back' \
+  'End-round-item: ' 'git log <base>' 'docs(<effort id>): end-round answers' \
+  'Effort <id> is not closed out: <n> new phases carry the remaining work.'; do
+  has $R/resume.md "$s"
+done
+for s in 'carry it past this effort' 'Haste is not' '**An answer that calls for work** is a settle'; do
+  lacks $R/resume.md "$s"
+done
 # A discard sorts the executor's lines before it keeps the partner items.
 has $R/close.md 'first sort every `unfinished` line by the sort at the'
 # A dropped phase's question from a partner-item line loses its pointer, and
