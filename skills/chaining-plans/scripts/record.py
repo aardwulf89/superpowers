@@ -173,11 +173,14 @@ def phase_ids(record: dict) -> list:
 
 
 ITEM_PREFIX = "Partner item: "
-DISPOSITION = re.compile(r"\[(settled: \S+|dropped|carried|adopted by \S+)\]\s*$")
+DISPOSITION = re.compile(r"\[(settled: \S+|dropped|carried|adopted by \S+|approved)\]\s*$")
+# An item with no suffix, or with [approved] (assented to at the end round,
+# its work still pending), is still open.
+STILL_OPEN = (None, "approved")
 
 
 def disposition(line: str) -> str | None:
-    """The word of the line's disposition suffix; None for an open item."""
+    """The word of the line's suffix; None for an open item. `approved` does not end the item."""
     m = DISPOSITION.search(line)
     return m.group(1).split()[0] if m else None
 
@@ -224,10 +227,10 @@ def unowned_lines(record: dict, ph: Any) -> list:
 
 
 def open_items(record: dict) -> list:
-    """Every partner item with no disposition, then every unowned line, in every phase, in array order."""
+    """Every partner item with no disposition or [approved], then every unowned line, in every phase, in array order."""
     return [{"phase": ph.get("id"), "item": x}
             for ph in record["phases"]
-            for x in ([x for _, x in unfinished_lines(ph) if disposition(x) is None]
+            for x in ([x for _, x in unfinished_lines(ph) if disposition(x) in STILL_OPEN]
                       + unowned_lines(record, ph))]
 
 

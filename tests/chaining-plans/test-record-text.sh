@@ -74,6 +74,9 @@ has $RM 'closing --value null'
 has $C/references/create.md 'docs/superpowers/efforts/<id>.json'
 has $C/references/create.md 'superpowers-extended-cc:chaining-plans'
 
+# Q1.1: [approved] keeps an end-round item open.
+has $RM '`[approved]` does not end the item'
+
 if ((failures)); then
   echo "FAIL: $failures of $checks record-text checks" >&2
   exit 1

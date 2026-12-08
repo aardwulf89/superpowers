@@ -207,6 +207,14 @@ for suffix in ' [settled: K1]' ' [dropped]' ' [carried]' ' [adopted by M2]'; do
   write_rec "$TMP/ps.json" "$(phase K1 known closed '[]' "$(jq -nc --arg s "$suffix" '["Partner item: x. Default: as is." + $s]')")"
   check "pick: the suffix '$suffix' closes an item" none "$(run_pick "$TMP/ps.json")"
 done
+write_rec "$TMP/pa.json" "$(phase K1 known closed '[]' '["Partner item: x. Default: as is. [approved]"]')"
+check "pick: an [approved] item stays open" items "$(run_pick "$TMP/pa.json")"
+write_rec "$TMP/pad.json" "$(phase K4 dropped open '[]' '["Partner item: x. Default: as is. [approved]"]')"
+check "pick: an [approved] item in a dropped phase stays open" items "$(run_pick "$TMP/pad.json")"
+write_rec "$TMP/pam.json" "$(phase K1 known closed '[]' '["Partner item: was it [approved] before? Default: as is. [dropped]"]')"
+check "pick: [approved] that is not at the end does not count" none "$(run_pick "$TMP/pam.json")"
+out=$(python3 -c "import sys; sys.path.insert(0, '$(dirname "$SCRIPT")'); import record; print(record.disposition('Partner item: x [approved]'))")
+check "disposition reads approved" approved "$out"
 write_rec "$TMP/pd.json" "$(phase K4 dropped open '[]' '["Partner item: x. Default: as is."]')"
 check "pick: an open item in a dropped phase" items "$(run_pick "$TMP/pd.json")"
 write_rec "$TMP/pq.json" "$(phase K1 known closed '[]' '["Partner item: keep \"[carried]\" as the word? Default: as is."]')"
@@ -244,10 +252,12 @@ CI="$TMP/items"
 write_rec "$CI/A.json" "$(phase K4 known open '[]')"
 write_rec "$CI/B.json" "$(phase K1 known closed '[]' '["Partner item: x. Default: as is."]')"
 write_rec "$CI/C.json" "$(phase K1 known closed '[]' '[]')"
+write_rec "$CI/E.json" "$(phase K1 known closed '[]' '["Partner item: y. Default: as is. [approved]"]')"
 printf '{' > "$CI/D.json"
 st=0; out=$(cd "$R" && record open-efforts --efforts-dir "$CI" 2>"$TMP/oe.err") || st=$?
-check "open-efforts lists open phases and open items" "0:$CI/A.json
-$CI/B.json" "$st:$out"
+check "open-efforts lists open phases, open items and approved items" "0:$CI/A.json
+$CI/B.json
+$CI/E.json" "$st:$out"
 if grep -q "$CI/D.json" "$TMP/oe.err"; then pass "open-efforts names the unreadable record"; else fail "open-efforts names the unreadable record"; fi
 
 # open-efforts lists a record whose only open work is an unowned line
@@ -259,7 +269,7 @@ check "open-efforts lists a record with an unowned line, not one with a pointer"
 
 CC="$TMP/carried"
 write_rec "$CC/A.json" "$(phase K1 known closed '[]' '[]')" \
-  "$(phase K2 known closed '[]' '["none", "Partner item: a [carried]", "Partner item: b [dropped]"]')"
+  "$(phase K2 known closed '[]' '["none", "Partner item: a [carried]", "Partner item: b [dropped]", "Partner item: d [approved]"]')"
 write_rec "$CC/B.json" "$(phase K1 known closed '[]' '["Partner item: c [carried]"]')"
 want='[{"record":"'$CC'/A.json","phase":"K2","index":1,"item":"Partner item: a [carried]"},{"record":"'$CC'/B.json","phase":"K1","index":0,"item":"Partner item: c [carried]"}]'
 check "carried lists each carried line" "$want" "$(cd "$R" && record carried --efforts-dir "$CC")"

@@ -96,6 +96,11 @@ read them from git (Phase states).
   `[adopted by <phase id>]`. A line with none of them is open. Only your
   human partner gives a disposition.
 
+  `[approved]` does not end the item: your human partner assented to it at
+  the end round, its answer and route are in the "Decided:" line of the
+  raising phase's entry, and its work is pending (`resume.md` § 5). `pick`
+  and `open-efforts` count it as open.
+
   A pointer is any other line that ends in `: moved to <phase id>` (the id
   is 1 token, with no spaces). Once the close is done, every line of
   `unfinished` is a partner item or a pointer. A closed phase's line that is
@@ -167,7 +172,7 @@ Below, `record.py <subcommand>` is short for that whole line.
 
 Prints 1 record path per line, for each effort that has either of these:
 - at least 1 phase that is not `done` or `dropped`;
-- all its phases `done` or `dropped`, and an open partner item or an
+- all its phases `done` or `dropped`, and an open or `[approved]` partner item, or an
   unowned line.
 
 Without `--efforts-dir`, it reads the main checkout's
@@ -197,7 +202,7 @@ That phase waits on a dependency that is not done, or is dropped, or is
 itself under way. If every phase is `done` or `dropped`, it prints 1 of 2
 ends:
 
-- `items`: an open partner item or an unowned line is in some phase, a
+- `items`: an open or `[approved]` partner item, or an unowned line, is in some phase, a
   dropped one included.
 - `none`: no item is open. The effort is closed out, unless an item is
   `[carried]` (`resume.md` § 5).
