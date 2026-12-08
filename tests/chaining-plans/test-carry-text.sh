@@ -40,6 +40,9 @@ has $R/resume.md 'interim default'
 lacks $R/resume.md '## 5. Run the stages'
 
 has skills/brainstorming/references/several-plans.md 'record.py carried'
+# Q1.4: a carried item is adopted or dropped; never offered to carry again.
+lacks skills/brainstorming/references/several-plans.md 'carry it again, or drop it'
+has skills/brainstorming/references/several-plans.md 'Never offer to carry it again'
 
 has $R/close.md 'Partner item: '
 has $R/close.md 'interim default'

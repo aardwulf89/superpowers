@@ -113,7 +113,7 @@ Do all of this in the main checkout, on `base`.
      `record.py get <record> <phase> closing.unfinished`, find the item's
      line by its text, and edit that line.
 
-   Leave an item that was carried again as it is.
+   Leave an item that your human partner asked to carry again as it is.
 6. **Commit** in 1 commit on `base`, with the letter in the subject
    (`docs(K): phases`). Put these in the commit:
    - the new record

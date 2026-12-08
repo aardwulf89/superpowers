@@ -52,8 +52,13 @@ phase with an open decision is not ready.
 Run `record.py carried` by its absolute path. The script is
 `../chaining-plans/scripts/record.py`, relative to this skill's base
 directory. Each entry is a partner item that an earlier effort carried
-past its end. Ask about each item in the conversation: adopt it into a
-phase, carry it again, or drop it. Write an adopted item into its
+past its end. Check each item against `base`, and recommend 1 of 2: adopt
+it into a phase (name the phase), or drop it as moot, with the evidence
+(done in a commit, superseded, or the code it names is gone). Never drop
+an item on its worth. Show the recommendations in the conversation. Your
+human partner's assent, in any words, approves them, and their
+corrections replace single ones. Never offer to carry it again. If your
+human partner asks to, it stays carried. Write an adopted item into its
 phase's entry: its answer in Decided, or its work in Purpose or Limits.
 If it prints `[]`, skip this.
 
