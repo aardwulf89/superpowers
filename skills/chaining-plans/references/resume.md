@@ -188,6 +188,9 @@ Run `record.py pick`. It prints 1 of these:
 
 - **`none`:** every phase is done or dropped, and every partner item has
   a disposition. Give the last message of step 5, and stop.
+  If this session ran no round, give only the first line of that
+  message, and the `Carried:` list if an item is `[carried]`: there is no
+  item map.
 - **`items`:** every phase is done or dropped, and some partner item is
   open or `[approved]`. Go to step 5.
 - **`blocked:<id>`:** report what blocks that phase: each of its
@@ -280,7 +283,7 @@ open, the recommended answer and route, and for a Drop the evidence:
 Effort <id>'s phases are all done. <n> items are left, and this is what I recommend:
 
 1. [K3] (low confidence) Pressure-test skill edits? → Yes. Now: test the 4 skill edits made since K3.
-2. [K5] Rename the --fast flag → Phase K9, with item 4: it touches every caller.
+2. [K5] Rename the --fast flag → Phase K9, with K6 (update the callers): it touches every caller.
 3. [K2] Cache the index? → Drop: done in K4 (commit abc1234).
 ...
 Assent and I'll do all of it; or correct any item by its number.
@@ -310,7 +313,10 @@ Before any work, in 1 commit on `base`, in the main checkout
 (`docs(<effort id>): end-round answers`):
 
 - Write each answer and its route into the "Decided:" line of its raising
-  phase's entry in the Phases section.
+  phase's entry in the Phases section. Write a Phase route
+  with its new phase id and the items it shares that phase with
+  ("Phase K9, with K6 (update the callers)"), so that a later session
+  builds the phases that your human partner approved.
 - A Record item gets `[settled: <raising phase id>]`.
 - A Drop item gets `[dropped]`.
 - A Now or Phase item gets `[approved]`.
@@ -336,9 +342,11 @@ the 1 exception to Build's "Never implement on `base`":
 your human partner's assent authorizes it, not the standing approval.
 For each item:
 
-1. **Check that it is not done already.** Look for its trailer in
-   `git log <base>`. If a commit has it, a session was cut off after the
-   work: go to step 4.
+1. **Check that it is not done already.** Look for its trailer, as a
+   fixed string (an item's line can hold `[`, `?` or `.`):
+   `git log <base> -F --grep='End-round-item: <effort id> <raising phase id> <the item's line, up to its suffix>'`.
+   If a commit has it, a session was cut off after the work: go to
+   step 4.
 2. Do the work. Run the project's gates.
 3. Commit it, with the raising phase's id in the subject (`fix(K3): …`
    or `docs(K3): …`), and this trailer:
@@ -384,7 +392,8 @@ then on, each close re-plans them as usual.
 - **Its umbrella entry:** a Phases entry under its id, with Purpose and
   Limits from its items, and its items' answers in "Decided:". Its first
   line names the items it carries:
-  `From the end round: <raising phase id> items <n>, <n>`.
+  `From the end round: <raising phase id> (<the item, in a few words>), …`.
+  Name every item this way, with its own raising phase.
 - **Each of its items** changes its suffix from `[approved]` to
   `[adopted by <new phase id>]`, as under "Write the approval".
 - **Commit** the record and the umbrella together on `base`, in the main
@@ -392,11 +401,44 @@ then on, each close re-plans them as usual.
 
 ### The last message
 
-Map every item of the round, so that each can be undone on its own:
+Ask the items held back in their new round first: they are not in the
+last message. The message has up to 4 parts, in this order. It starts
+with 1 of 3 first lines, word for word, with `<id>`, `<n>` and `<base>`
+filled in.
+Then the item map, then the `Carried:` list if any, then the request to clear if a phase was added.
+
+**1. The first line:**
+
+- **A phase was added:**
+
+  ```
+  Effort <id> is not closed out: <n> new phases carry the remaining work.
+  ```
+
+  For 1 phase, write `1 new phase carries`. A phase added wins over a
+  carried item: the effort is not finished.
+
+- **No phase was added, and some item is `[carried]`:**
+
+  ```
+  Effort <id> is finished, but NOT closed out: <n> items stay open, carried past this effort.
+  They are in the effort's record, docs/superpowers/efforts/<id>.json, committed on <base>.
+  The next brainstorm that needs several plans will show them to you. Work done outside chaining-plans will not.
+  ```
+
+  For 1 carried item, write its lines in the singular:
+  `1 item stays open`, `It is`, `show it`.
+
+- **No phase was added, and no item is `[carried]`:**
+
+  ```
+  Effort <id> is closed out: every phase is done or dropped, and no item is open.
+  ```
+
+**2. The item map:** every item of the round, so that each can be undone
+on its own:
 
 ```
-Effort <id>'s end round is done. Each line can be undone on its own.
-
 Done now:
 1. [K3] Pressure-tested the 4 skill edits: commit def5678 (git revert def5678)
 Recorded:
@@ -407,42 +449,18 @@ Dropped:
 3. [K2] Cache the index: done in K4 (commit abc1234)
 ```
 
-Items held back are not in it: ask them in their new round first. The
-message then starts with 1 of 3 first lines, word for word, with `<id>`
-and `<n>` filled in:
+**3. The `Carried:` list,** if some item is `[carried]`: every carried
+item, from every round of this effort.
 
-- **A phase was added:**
+```
+Carried:
+1. [<phase id>] <the item, with its interim default>
+2. ...
+```
 
-  ```
-  Effort <id> is not closed out: <n> new phases carry the remaining work.
-  ```
-
-  For 1 phase, write `1 new phase carries`. If some item is `[carried]`,
-  list the carried items next, under `Carried:`, as in the message
-  below. Then ask your human partner to clear the session and invoke the
-  skill in a new one, as the close's ending does. A phase added wins over
-  a carried item: the effort is not finished.
-
-- **No phase was added, and some item is `[carried]`:**
-
-  ```
-  Effort <id> is finished, but NOT closed out: <n> items stay open, carried past this effort.
-  They are in the effort's record, docs/superpowers/efforts/<id>.json, committed on <base>.
-  The next brainstorm that needs several plans will show them to you. Work done outside chaining-plans will not.
-
-  Carried:
-  1. [<phase id>] <the item, with its interim default>
-  2. ...
-  ```
-
-  List every carried item. For 1 carried item, write its lines in the
-  singular: `1 item stays open`, `It is`, `show it`.
-
-- **No phase was added, and no item is `[carried]`:**
-
-  ```
-  Effort <id> is closed out: every phase is done or dropped, and no item is open.
-  ```
+**4. The request to clear,** if a phase was added: ask your human
+partner to clear the session and invoke the skill in a new one, as the
+close's ending does.
 
 When an item is carried, never call the effort closed out.
 

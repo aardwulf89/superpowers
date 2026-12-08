@@ -63,6 +63,19 @@ for s in '### Collect' '### Recommend' '### The list' '### Write the approval' \
   'Effort <id> is not closed out: <n> new phases carry the remaining work.'; do
   has $R/resume.md "$s"
 done
+# Q1 final review: the last message's order, durable item names, the
+# trailer search, a fresh session's none, the add's umbrella entry, and a
+# carried item declined at Create.
+has $R/resume.md 'Then the item map, then the `Carried:` list if any, then the request to clear if a phase was added.'
+has $R/resume.md 'From the end round: <raising phase id> (<the item, in a few words>)'
+has $R/resume.md 'with its new phase id and the items it shares that phase with'
+has $R/resume.md "git log <base> -F --grep='End-round-item: "
+has $R/resume.md 'If this session ran no round, give only the first line'
+has $R/record.md 'except the entry of an add'
+has skills/brainstorming/references/several-plans.md 'adopt it with "no" as its answer'
+for s in "Effort <id>'s end round is done." 'items <n>, <n>' 'Phase K9, with item 4'; do
+  lacks $R/resume.md "$s"
+done
 for s in 'carry it past this effort' 'Haste is not' '**An answer that calls for work** is a settle'; do
   lacks $R/resume.md "$s"
 done

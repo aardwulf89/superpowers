@@ -426,5 +426,5 @@ close, from the Plan stage of Resume, or from the end round:
   main checkout:
   - 1 entry per phase, under its id, in array order.
   - New entries carry the words of the old entries, divided or joined, with
-    nothing added.
+    nothing added, except the entry of an add (`resume.md` § 5).
   - Their "Depends on" and "Waits on" lines match the record.

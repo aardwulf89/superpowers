@@ -55,7 +55,8 @@ directory. Each entry is a partner item that an earlier effort carried
 past its end. Check each item against `base`, and recommend 1 of 2: adopt
 it into a phase (name the phase), or drop it as moot, with the evidence
 (done in a commit, superseded, or the code it names is gone). Never drop
-an item on its worth. Show the recommendations in the conversation. Your
+an item on its worth: for an item that should not be done,
+adopt it with "no" as its answer in that phase's Decided line. Show the recommendations in the conversation. Your
 human partner's assent, in any words, approves them, and their
 corrections replace single ones. Never offer to carry it again. If your
 human partner asks to, it stays carried. Write an adopted item into its
