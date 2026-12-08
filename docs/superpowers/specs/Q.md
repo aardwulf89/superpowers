@@ -88,8 +88,10 @@ Sort each unowned line into a drop, a pointer or a partner item, as
 `resume.md` § 5 does now. Then read every open partner item, and every item
 that ends in `[approved]` (§ 4).
 
-If some items are `[approved]` and none is open, skip to § 5: the partner
-already assented, in an earlier session.
+If some items are `[approved]`, do § 5 to § 7 for them first, without
+asking: the partner already assented, in an earlier session. Then, if any
+item is still open, recommend and ask for those in a new round (§ 2 on),
+against the `base` the work left.
 
 ### 2. Recommend
 
@@ -138,6 +140,10 @@ Assent and I'll do all of it; or correct any item by its number.
   required word.
 - **A reply that corrects single items** and does not object to the rest
   approves the rest, with the corrections in place.
+- **A reply that holds single items back** ("let me think about 3")
+  approves the rest. The held items stay open: no suffix. The approved
+  items go ahead (§ 4 to § 7). Then the held items are asked again in a
+  new round, against the `base` the work left.
 - **A question, or an objection to the list as a whole,** gets an answer
   and a revised list. No work starts.
 - **An assent given before the list existed** ("do whatever you
@@ -172,16 +178,33 @@ later session can read it.
 In dependency order, each on `base` in the main checkout:
 
 1. Do the work. Run the project's gates.
-2. Commit, with the raising phase's id in the subject (`fix(K3): …`).
+2. Commit, with the raising phase's id in the subject (`fix(K3): …`) and
+   a trailer that names the item: `End-round-item: <effort id> <raising
+   phase id> <the item's line, up to its suffix>`.
 3. Edit the item's suffix from `[approved]` to
    `[settled: <raising phase id>]`, and commit the record.
+
+The work and the record are 2 commits, so that `git revert` of the work
+leaves the record alone. A reverted item stays settled: the partner
+reverted it on purpose.
+
+**A cut-off between the 2 commits:** before working an `[approved]` Now
+item, look for its trailer in `git log <base>`. If a commit has it, the
+work is done: only do step 3.
+
+**A cut-off mid-item** leaves a dirty tree. Resume's § 2 stops on it, as
+now: it cannot tell the session's leftovers from the partner's own work.
+It reports the files. Once the partner clears them, the next Resume goes
+on at § 5 and asks nothing about the item.
 
 - **Rulings the work makes** go to the raising phase's `rulings`
   (`record.py set-closing-key … rulings append`).
 - **An item that fails** (its gates stay red, or it grows past one
   coherent change): revert its uncommitted changes, and reroute it to
-  Phase, with what the attempt learned. It keeps `[approved]`. Say so in
-  the last message. Ask nothing.
+  Phase, with what the attempt learned. Rewrite its route in the
+  "Decided:" line to Phase, and commit that, so a cut-off before § 7 does
+  not retry it as Now. It keeps `[approved]`. Say so in the last message.
+  Ask nothing.
 - **No review subagent** for Now work: the last message is the review
   surface, and every item is one `git revert` away.
 - **No push.** The next git ops pushes `base`.
@@ -245,8 +268,16 @@ Then one of these first lines, word for word:
   one, as the close's ending does.
 - **No phase was added and no item is `[carried]`:**
   `Effort <id> is closed out: every phase is done or dropped, and no item is open.`
-- **Some item is `[carried]`:** the existing "finished, but NOT closed out"
-  message, listing every carried item.
+- **No phase was added, and some item is `[carried]`:** the existing
+  "finished, but NOT closed out" message, listing every carried item.
+
+A phase added wins over a carried item: the effort is not finished. The
+"not closed out: <n> new phases" line comes first, then the carried items,
+listed under `Carried:` as in the existing message, then the request to
+clear.
+
+**Items held back** (§ 3) are not in the last message: the new round asks
+them, and the last message comes after that round.
 
 ### The loop ends
 
@@ -306,6 +337,16 @@ Made by the designer, open to the partner's correction:
 - The end round makes no review dispatch and no push.
 - A pre-list assent counts.
 - `[carried]` stays possible by the partner's words only.
+- Held-back items don't block the approved ones: those go ahead, and the
+  held items get a new round after the work.
+- A Now item's commit carries an `End-round-item:` trailer, so a cut-off
+  between the work commit and the record commit doesn't redo the work.
+- A dirty tree from a cut-off mid-item still stops Resume, as any dirty
+  tree does.
+- In the last message, an added phase takes precedence over a carried
+  item; the carried items are still listed.
+- A Now item rerouted to Phase has its route rewritten in "Decided:" at
+  once.
 
 ## Left to the builder
 
