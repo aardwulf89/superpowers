@@ -67,7 +67,6 @@ Native tasks need one setting on current Claude Code. Everything else is opt-in 
 | **Wait guard** (opt-in) | During plan execution, Claude cannot end a turn on "waiting for X" while a task is still in progress; the hook puts that task back in front of it. See [Plan-Execution Wait Guard](#plan-execution-wait-guard). |
 | **Model routing** (opt-in) | Each plan task gets a tier (`mechanical`, `standard`, `frontier`), and simple tasks run on cheaper subagent models. Claude also cannot skip the question of how to run the plan. See [Subagent Model Routing](#subagent-model-routing-optional). |
 | **Commit strategy** (opt-in) | A `workflow.json` file switches from one commit per task to one commit when the plan ends. See [Commit Strategy](#commit-strategy). |
-| **Visual companion** (opt-in) | Brainstorming offers browser mockups and diagrams whenever the design involves a screen or layout. See [Visual Companion](#visual-companion). |
 | **Hook trace log** | The user-gate hooks log every decision to one file, so you can see why something was blocked. See [Hook trace log](#hook-trace-log). |
 
 The quickest setup is `/superpowers-extended-cc:onboard` (step 3 of [Quick Install](#quick-install)). It switches on native tasks, model routing, user gates, the wait guard and the commit strategy. The other hooks are one copy-paste block each in [Recommended Configuration](#recommended-configuration).
@@ -313,22 +312,6 @@ Details:
 - **For all projects:** put the file at `~/.claude/superpowers/workflow.json` instead. It applies to every project without its own file. The project file is checked first, then the user file, and the first one found is used as a whole; the two are not merged. To keep per-task commits in one project while a user file exists, give that project `{"commitStrategy": "per-task"}`.
 - While `at-end` is set, a hook blocks plan tasks that still contain a commit step. If the hook hits an error it lets the task through, and `SUPERPOWERS_WORKFLOW_GUARD=0` turns it off. What subagents are told not to commit is advice only, and a change to the file takes effect from the next session.
 - To undo, delete the file or remove the `commitStrategy` key. Per-task commits return from the next session.
-
-### Visual Companion
-
-During brainstorming, Claude can show mockups and diagrams in your browser. By default it offers this only when something is clearer shown than told. To have it offered whenever the design involves a screen, layout, diagram or comparison, add this key to the same `workflow.json`:
-
-```json
-{"visualCompanion": "always"}
-```
-
-It uses the same project-then-user lookup. It is advice only; no hook enforces it. Remove the key to go back to the default.
-
-Both keys go in one object when you use them together:
-
-```json
-{"commitStrategy": "at-end", "visualCompanion": "always"}
-```
 
 ## What's Inside
 

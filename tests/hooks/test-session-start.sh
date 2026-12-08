@@ -343,11 +343,11 @@ if zsh_bin="$(command -v zsh)"; then
 
     zsh_wf_proj="$TEST_ROOT/zsh-workflow/project"
     mkdir -p "$zsh_wf_proj/docs/superpowers"
-    printf '%s\n' '{"commitStrategy":"at-end","visualCompanion":"always"}' > "$zsh_wf_proj/docs/superpowers/workflow.json"
+    printf '%s\n' '{"commitStrategy":"at-end"}' > "$zsh_wf_proj/docs/superpowers/workflow.json"
     assert_command_output \
-        "zsh: workflow file emits workflow-config and visual-companion notices" \
+        "zsh: workflow file emits workflow-config notice" \
         "nested" \
-        "<visual-companion-active>" \
+        "<workflow-config-active>" \
         "<model-routing-active>" \
         "$(make_home zsh-workflow)" \
         PATH="$no_bash_bin" \
