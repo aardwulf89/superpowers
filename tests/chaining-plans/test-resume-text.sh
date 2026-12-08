@@ -83,7 +83,7 @@ has $R 'unfinished edit'
 has $R 'at most a few lines of one or two files'
 has $R 'your human partner'"'"'s answer authorizes it'
 has $R 'unowned'
-has skills/chaining-plans/SKILL.md 'the end round'"'"'s small work'
+has skills/chaining-plans/SKILL.md 'the end round'"'"'s Now work'
 
 if ((failures)); then
   echo "FAIL: $failures of $checks resume-text checks" >&2

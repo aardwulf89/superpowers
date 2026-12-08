@@ -485,6 +485,13 @@ check "set-phases names the new id" "record set-phases: K2: its closing must pas
 record set-phases "$G" --value "$split_ok"
 check "set-phases accepts a split whose first part carries the closing" "$(jq -c . <<<"$C")" "$(jq -c '.phases[0].closing' "$G")"
 
+# Q1.2: the end round adds a phase after done ones (record.md "An add")
+A="$TMP/add.json"
+write_rec "$A" "$(phase K1 known closed '[]')"
+added="[$(jq -c '.phases[0]' "$A"),$(phase K2 known open '[]')]"
+st=0; record set-phases "$A" --value "$added" || st=$?
+check "set-phases accepts an added known phase with a null closing" "0:\"known\"" "$st:$(record get "$A" K2 status)"
+
 # merge flow (record.md merge rule): append to the kept phase, null the absorbed closing, then set-phases
 C1='{"rulings":["a"],"unfinished":["Task K1.1: moved to K2"],"learned":null,"replan":null}'
 C2='{"rulings":["b"],"unfinished":[],"learned":null,"replan":null}'

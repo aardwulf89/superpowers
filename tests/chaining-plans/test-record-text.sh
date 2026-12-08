@@ -77,6 +77,14 @@ has $C/references/create.md 'superpowers-extended-cc:chaining-plans'
 # Q1.1: [approved] keeps an end-round item open.
 has $RM '`[approved]` does not end the item'
 
+# Q1.2: every disposition follows assent; set-phases can add a phase.
+lacks $RM 'is open. Only your'
+has $RM "follows your human partner's assent"
+has $RM '**An add**'
+has $RM '`K9` after `K8`, `K8a` and a dropped `K7`'
+has $SK "follows your human partner's assent"
+lacks $C/references/close.md 'and only your human'
+
 if ((failures)); then
   echo "FAIL: $failures of $checks record-text checks" >&2
   exit 1

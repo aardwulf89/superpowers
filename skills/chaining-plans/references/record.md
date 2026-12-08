@@ -93,8 +93,9 @@ read them from git (Phase states).
   A partner-item line is an element of `unfinished` that starts with
   `Partner item: `. Its disposition is a suffix at the very end of the
   line: `[settled: <phase id>]`, `[dropped]`, `[carried]` or
-  `[adopted by <phase id>]`. A line with none of them is open. Only your
-  human partner gives a disposition.
+  `[adopted by <phase id>]`. A line with none of them is open. Every
+  disposition follows your human partner's assent: mid-effort, their
+  answer; at the end round, their assent to the list (`resume.md` § 5).
 
   `[approved]` does not end the item: your human partner assented to it at
   the end round, its answer and route are in the "Decided:" line of the
@@ -319,7 +320,7 @@ for:
 Replaces `phases` with the JSON array of whole phases in the value file, in
 place. It leaves `umbrella`, `base` and `learned` alone. It fails, and
 writes nothing, unless every phase has exactly the nine keys of the shape
-above and no id repeats. For a split, merge, reorder or drop:
+above and no id repeats. For a split, merge, reorder, drop or add:
 1. Read the record fresh with the Read tool.
 2. Write the new array to a value file.
 3. Pass the file to `record.py set-phases` with `--value-file`.
@@ -336,8 +337,8 @@ from that fresh read into the value file. `set-phases` does not write a
    no leaving phase had. The message is:
    `record set-phases: <id>: its closing must pass whole to one new phase`
 
-These rules hold for every split, merge, reorder or drop, from a close or
-from the Plan stage of Resume:
+These rules hold for every split, merge, reorder, drop or add, from a
+close, from the Plan stage of Resume, or from the end round:
 
 - **Split, merge or drop only a phase that is `not-started`**
   (`phase-state`).
@@ -408,6 +409,17 @@ from the Plan stage of Resume:
 - **A drop:** the phase stays in the array with `status` `dropped`, and its
   id is never issued again. Take its id out of the `depends_on` and
   `waits_on` of every other phase.
+- **An add** (only the end round adds a phase, `resume.md` § 5):
+  - Its id is the effort's letter and the next unused integer after the
+    highest integer in the effort's ids:
+    `K9` after `K8`, `K8a` and a dropped `K7`. Never reuse an id.
+  - It goes after every existing phase, and after every new phase that it
+    depends on.
+  - It has all nine keys: `status` `known` (your human partner's assent
+    decided its intent), `waits_on` and `partner_questions` `[]`, `spec`
+    the umbrella, `plan` and `closing` null. Its `depends_on` names only
+    the new phases whose code it builds on: every older phase is done.
+  - Its umbrella entry is written as `resume.md` § 5 says.
 - **Every `waits_on[].from` is also in that phase's `depends_on`.** If a
   change adds or moves a `waits_on`, add its `from` there too.
 - **Make the umbrella's Phases section match,** committed on `base` in the

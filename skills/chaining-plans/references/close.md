@@ -208,8 +208,8 @@ Read the `learned` of every done phase
 Write the changes to each list that changed with
 `record.py set-closing-key REC <phase id> learned edit`: `drop` holds each
 line to drop, and `edit` each correction as `[old, new]`. Copy each old
-line exactly from the `get` output. Do not touch partner items here. They live in `unfinished`, and only your human
-partner changes them.
+line exactly from the `get` output. Do not touch partner items here. They live in `unfinished`, and only the end round
+or your human partner's answer changes them.
 
 Revise the effort's `learned` by the same rules, except that no line is
 used up: every later Plan stage reads it. Read it with

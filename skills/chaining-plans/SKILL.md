@@ -56,8 +56,8 @@ that instruction. The approval covers:
   is a worktree. If the project's instructions say to build in place, the
   phase builds on its own branch in the main checkout. The approval covers
   work on the phase's own branch only, never on `base`. The 1 exception
-  is the end round's small work (`references/resume.md` step 5), which
-  your human partner's answer authorizes, not this approval.
+  is the end round's Now work (`references/resume.md` step 5), which
+  your human partner's assent to the list authorizes, not this approval.
 - **The missed git ops at Resume.** If your human partner did not merge a
   finished phase, the next Resume merges it before anything new starts.
 
@@ -159,9 +159,11 @@ Plan stages. The effort has a `learned` of its own: Create seeds it from
 the brainstorm, and every Plan stage reads it. Each close keeps both
 `learned` lists small and true. A `Partner item:` line in `unfinished`, or
 a question in `partner_questions`, holds what only your human partner
-settles. No stage settles it. An effort is closed out only when each item has your
-human partner's disposition, none is `[carried]`, and no work line is unowned
-(`references/record.md`).
+settles. No stage settles it. At the end of the effort, the end round
+recommends an answer for each item, and every disposition
+follows your human partner's assent. An effort is closed out only when each item has a
+disposition, none is `[carried]` or `[approved]`,
+and no work line is unowned (`references/record.md`).
 
 ## Tasks
 
