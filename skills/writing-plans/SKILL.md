@@ -124,7 +124,7 @@ Key principle: TDD cycles happen WITHIN tasks, not as separate tasks. A task is 
 ```markdown
 # <plan id>: [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers-extended-cc:subagent-driven-development (recommended) or superpowers-extended-cc:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers-extended-cc:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -277,39 +277,14 @@ Suppress entirely if no user-gate tasks were tagged. Do NOT turn this into an `A
 ## Execution Handoff
 
 <HARD-GATE>
-STOP. You are about to complete the plan. DO NOT call EnterPlanMode or ExitPlanMode. You MUST call AskUserQuestion below. Both are FORBIDDEN — EnterPlanMode traps the session, ExitPlanMode skips the user's execution choice.
-</HARD-GATE>
+STOP. You are about to complete the plan. DO NOT call EnterPlanMode, ExitPlanMode or AskUserQuestion. There is no execution menu: every plan runs Native (this session).
 
-Your ONLY permitted next action is calling `AskUserQuestion` with this EXACT structure:
+Tell your human partner in one line: "Plan complete and saved to docs/superpowers/plans/<plan id>.md. Executing it natively in this session."
 
-```yaml
-AskUserQuestion:
-  question: "Plan complete and saved to docs/superpowers/plans/<plan id>.md. How would you like to execute it?"
-  header: "Execution"
-  options:
-    - label: "Subagent-Driven (this session)"
-      description: "Runs here: a fresh subagent implements each task and a fresh reviewer checks it before the next one starts, then a whole-branch review at the end. Most thorough; costs a fresh context per task and per review."
-    - label: "Native (this session)"
-      description: "Runs here: I implement every task myself, then one fresh reviewer on the most capable model checks the whole branch. Cheapest and fastest; no independent review until the end."
-```
-
-**Recommend one option:** append " (Recommended)" to the better fit's label (list it first) and prepend a one-line reason to its description, taken from the plan: how much the tasks depend on each other's interfaces, how many there are, and what a shipped mistake would cost. Never reword the base labels.
-
-**If you are about to call ExitPlanMode, STOP — call AskUserQuestion instead.**
-
-<HARD-GATE>
-STOP. The user has chosen an execution method. You MUST invoke the corresponding skill using the Skill tool NOW. Do NOT start on the tasks before the skill loads — do NOT read files, make edits, or update task statuses. Your ONLY permitted action is invoking the skill below.
-
-**If Subagent-Driven chosen:**
-Invoke the Skill tool: `superpowers-extended-cc:subagent-driven-development`
-- The skill handles everything: subagent dispatch, review, task tracking
-- You stay in this session as the coordinator
-- Do NOT start working on tasks directly
-
-**If Native chosen:**
-Invoke the Skill tool: `superpowers-extended-cc:executing-plans` with the plan path
+Your ONLY permitted next action is invoking the Skill tool: `superpowers-extended-cc:executing-plans` with the plan path. Do NOT start on the tasks before the skill loads — do NOT read files, make edits, or update task statuses.
 - You implement every task yourself, in this session, with one whole-branch review at the end
 - Do NOT dispatch an implementer or reviewer per task
+- Do NOT invoke `superpowers-extended-cc:subagent-driven-development` unless your human partner asks for it by name
 </HARD-GATE>
 
 ---

@@ -20,3 +20,16 @@ If a merge adds or changes any of these, drop the incoming change. For
 conflicts in `skills/brainstorming/SKILL.md`, take upstream's other edits but
 leave out the visual companion: no offer, no "Visual Companion" section, and
 sketches stay in text only.
+
+## Plan execution handoff: no menu, always Native
+
+`writing-plans`' Execution Handoff asks nothing. It invokes
+`executing-plans` directly, and the plan header names only
+`executing-plans`. `subagent-driven-development` stays in the tree and runs
+only when your human partner asks for it by name.
+
+If a merge brings back the "Subagent-Driven (this session)" / "Native (this
+session)" `AskUserQuestion` menu, or brings `subagent-driven-development`
+back into the plan header, drop that part of the change.
+`hooks/pre-askuser-handoff-guard` stays as upstream ships it: it fires only
+on `AskUserQuestion`, and the `executing-plans` invocation disarms it.

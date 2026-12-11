@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose "Native (this session)" at the writing-plans handoff
+description: Use when executing an implementation plan in the current session as the implementer yourself — the writing-plans handoff, which always runs plans Native (this session)
 ---
 
 ## CRITICAL CONSTRAINTS
@@ -53,8 +53,8 @@ stop: build the principled answer, commit it, ledger
 
 ## When to Use
 
-- You have a plan from superpowers-extended-cc:writing-plans and your human
-  partner chose "Native (this session)" at the handoff. That choice gave up
+- You have a plan from superpowers-extended-cc:writing-plans. Its handoff
+  always runs Native (this session), which gives up
   superpowers-extended-cc:subagent-driven-development's per-task review
   loop — stay on this skill; do not switch to subagent-driven development.
 - Tasks are mostly independent — the same precondition as
