@@ -209,10 +209,11 @@ Run `record.py pick`. It prints 1 of these:
 Every phase is done or dropped. The effort is closed out only when every
 partner item has a disposition, none is `[carried]` or `[approved]`, and
 no work line is unowned. The end round recommends an answer and a route
-for each open item, and asks your human partner in 1 round. Their assent
-approves the list. Then this session does every item it can, and puts the
-rest into new phases. It is better to do an item wrong and revert it than
-to lose a needed change.
+for each open item. It asks your human partner, in 1 round, only about
+the items that are work (Now or Phase), and settles the rest without
+asking. Their assent approves the list. Then this session does every
+item it can, and puts the rest into new phases. It is better to do an
+item wrong and revert it than to lose a needed change.
 
 ### Collect
 
@@ -266,8 +267,7 @@ route:
   be done is a Record, with "no" as its answer. Drop is for moot items
   only.
 - **Never recommend carry.**
-- **Always recommend.** An item you can judge only weakly still gets an
-  answer, marked low confidence.
+- **Always recommend.** Every item gets an answer.
 - **Find the items that touch each other:**
   - Items that conflict become 1 entry, with 1 combined recommendation.
   - A Now item that needs a Phase item's work joins that phase.
@@ -280,21 +280,28 @@ route:
 
 ### The list
 
-Show every entry in 1 message, and end your turn. Put the low-confidence
-entries first. Each entry shows its number, its raising phase, what is
-open, the recommended answer and route, and for a Drop the evidence:
+Record and Drop entries are not work, and the round does not show them.
+Write them first, in 1 commit on `base`, in the main checkout
+(`docs(<effort id>): end-round records`), as under "Write the approval":
+each answer into its "Decided:" line, and its suffix. They need no
+assent. The last message lists them.
+
+If no entry is Now or Phase, ask nothing: go to The last message.
+
+Else show every Now and Phase entry in 1 message, and end your turn. Each
+entry shows its number, its raising phase, what is open, and the
+recommended answer and route:
 
 ```
-Effort <id>'s phases are all done. <n> items are left, and this is what I recommend:
+Effort <id>'s phases are all done. <n> items need work, and this is what I recommend:
 
-1. [K3] (low confidence) Pressure-test skill edits? → Yes. Now: test the 4 skill edits made since K3.
+1. [K3] Pressure-test skill edits? → Yes. Now: test the 4 skill edits made since K3.
 2. [K5] Rename the --fast flag → Phase K9, with K6 (update the callers): it touches every caller.
-3. [K2] Cache the index? → Drop: done in K4 (commit abc1234).
 ...
 Assent and I'll do all of it; or correct any item by its number.
 ```
 
-For 1 item, write `1 item is left`. Take the answer this way:
+For 1 item, write `1 item needs work`. Take the answer this way:
 
 - **Assent, in any words, approves the list.** No particular word is
   needed.
@@ -315,7 +322,8 @@ For 1 item, write `1 item is left`. Take the answer this way:
 ### Write the approval
 
 Before any work, in 1 commit on `base`, in the main checkout
-(`docs(<effort id>): end-round answers`):
+(`docs(<effort id>): end-round answers`). Record and Drop entries were
+written before the list, the same way:
 
 - Write each answer and its route into the "Decided:" line of its raising
   phase's entry in the Phases section. Write a Phase route
