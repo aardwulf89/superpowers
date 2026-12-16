@@ -32,7 +32,8 @@ belong to the skills that made them, and they end with this session.
   (`# K: …`), and it is the effort id. If the spec predates ids (a dated
   file name, no letter on its first line), give it a letter now. Run
   `bash ../brainstorming/scripts/next-spec-id` by its absolute path, from
-  the main checkout. Step 2's commit issues the letter.
+  the main checkout. The path is relative to this skill's base directory,
+  not the plugin root or the project. Step 2's commit issues the letter.
 - **Check for an existing effort.** If `docs/superpowers/efforts/<id>.json`
   already exists in the main checkout, this spec is already an effort. Say
   so, and point your human partner at Resume.

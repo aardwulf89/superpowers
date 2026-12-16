@@ -232,7 +232,8 @@ builder check.
 as its first line. The letter is the spec's id: uppercase, skipping I and
 O, and never reused. Get the letter when you first save the doc: run
 `bash scripts/next-spec-id` by its absolute path, from the working tree
-you write in. It prints the next unused letter. Keep that letter through
+you write in. The path is relative to this skill's base directory, not
+the plugin root or the project. It prints the next unused letter. Keep that letter through
 revisions. Do not run the script again for the same doc: your own draft
 already counts as used. The commit subject carries the letter:
 `docs(K): …` in a repo that uses conventional commits, else `K: …`.

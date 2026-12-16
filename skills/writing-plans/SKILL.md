@@ -31,11 +31,14 @@ dot and a number (`K3.4`). Ids carry no words.
 - In an effort, `superpowers-extended-cc:chaining-plans` gives it: the phase id.
 - If the spec has a letter (its first line is `# K: …`), run
   `bash ../brainstorming/scripts/next-spec-id --phase K`. Run it by its
-  absolute path, from the working tree you write in. It prints the next
+  absolute path, from the working tree you write in. The path is relative
+  to this skill's base directory, not the plugin root or the project.
+  It prints the next
   unused phase id of spec K (`K1` for its first plan).
 - If the spec predates ids (a dated file name, no letter on its first
   line), give it a letter once. Get the letter from
-  `bash ../brainstorming/scripts/next-spec-id`, run by its absolute path.
+  `bash ../brainstorming/scripts/next-spec-id`, run by its absolute path
+  (relative to this skill's base directory, as above).
   Write the letter into the spec's first line as `# K: <its existing title>`.
   Keep the file's name. Commit the spec with the plan. From then on it is
   spec K, and its next plan takes the next phase id.
